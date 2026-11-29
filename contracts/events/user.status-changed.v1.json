@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lightway.cm/events/user.status-changed/v1",
+  "title": "user.status-changed",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["eventId", "type", "version", "occurredAt", "producer", "data"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "type": { "const": "user.status-changed" },
+    "version": { "type": "integer", "minimum": 1 },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "correlationId": { "type": ["string", "null"] },
+    "producer": { "const": "utilisateurs-service" },
+    "data": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["userId", "oldStatus", "newStatus", "actorId"],
+      "properties": {
+        "userId": { "type": "string", "format": "uuid" },
+        "oldStatus": { "enum": ["ACTIF", "SUSPENDU", "SUPPRIME"] },
+        "newStatus": { "enum": ["ACTIF", "SUSPENDU", "SUPPRIME"] },
+        "actorId": { "type": "string", "format": "uuid" },
+        "reason": { "type": "string" }
+      }
+    }
+  }
+}

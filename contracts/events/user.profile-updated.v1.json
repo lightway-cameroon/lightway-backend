@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lightway.cm/events/user.profile-updated/v1",
+  "title": "user.profile-updated",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["eventId", "type", "version", "occurredAt", "producer", "data"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "type": { "const": "user.profile-updated" },
+    "version": { "type": "integer", "minimum": 1 },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "correlationId": { "type": ["string", "null"] },
+    "producer": { "const": "utilisateurs-service" },
+    "data": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["userId", "fields"],
+      "properties": {
+        "userId": { "type": "string", "format": "uuid" },
+        "fields": {
+          "type": "array",
+          "items": { "enum": ["name", "phone"] }
+        }
+      }
+    }
+  }
+}
