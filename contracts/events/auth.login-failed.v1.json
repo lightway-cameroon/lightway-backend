@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lightway.cm/events/auth.login-failed/v1",
+  "title": "auth.login-failed",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["eventId", "type", "version", "occurredAt", "producer", "data"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "type": { "const": "auth.login-failed" },
+    "version": { "type": "integer", "minimum": 1 },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "correlationId": { "type": ["string", "null"] },
+    "producer": { "const": "auth-service" },
+    "data": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "email": { "type": "string", "description": "E-mail en clair, haché par Utilisateurs avant journalisation." },
+        "emailHash": { "type": "string", "description": "Empreinte déjà calculée. Jamais les deux formes en journal." },
+        "ipAddress": { "type": "string" }
+      }
+    }
+  }
+}
