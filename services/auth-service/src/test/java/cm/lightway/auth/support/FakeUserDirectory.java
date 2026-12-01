@@ -1,0 +1,50 @@
+package cm.lightway.auth.support;
+
+import cm.lightway.auth.account.application.gateways.UserDirectory;
+import cm.lightway.auth.account.domain.enums.Role;
+import cm.lightway.auth.account.domain.exceptions.EmailAlreadyUsedException;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+public class FakeUserDirectory implements UserDirectory {
+
+    private final Map<UUID, CreatedUser> users = new LinkedHashMap<>();
+    private final List<UUID> compensatedUserIds = new ArrayList<>();
+
+    @Override
+    public CreatedUser createUser(
+            String email,
+            String name,
+            String phone,
+            Role role,
+            String correlationId,
+            String ipAddress
+    ) {
+        boolean exists = users.values().stream().anyMatch(user -> user.email().equals(email));
+        if (exists) {
+            throw new EmailAlreadyUsedException();
+        }
+        UUID id = UUID.randomUUID();
+        CreatedUser created = new CreatedUser(id, email, role, "ACTIF");
+        users.put(id, created);
+        return created;
+    }
+
+    @Override
+    public void deleteUser(UUID userId, String correlationId) {
+        users.remove(userId);
+        compensatedUserIds.add(userId);
+    }
+
+    public List<UUID> compensatedUserIds() {
+        return List.copyOf(compensatedUserIds);
+    }
+
+    public int activeCount() {
+        return users.size();
+    }
+}
