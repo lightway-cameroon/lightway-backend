@@ -74,8 +74,10 @@ public class UserDirectoryHttpClient implements UserDirectory {
                 spec = spec.header("X-Forwarded-For", ipAddress);
             }
 
-            CreateUserPayload payload = new CreateUserPayload(email, name, phone, role.name());
+            CreateUserPayload payload = new CreateUserPayload(email, name, phone, role);
+            System.out.println("before adding");
             InternalUserResponse response = spec.body(payload).retrieve().body(InternalUserResponse.class);
+            System.out.println("after adding");
             if (response == null || response.id() == null) {
                 throw new UserDirectoryUnavailableException("Réponse vide du service Utilisateurs");
             }
@@ -88,6 +90,7 @@ public class UserDirectoryHttpClient implements UserDirectory {
                 throw new EmailAlreadyUsedException();
             }
             if (exception.getStatusCode().is4xxClientError()) {
+                log.warn("Utilisateurs a répondu {} : {}", exception.getStatusCode(), exception.getResponseBodyAsString());
                 resetCircuit();
                 throw new DomainValidationException("Données de profil invalides");
             }
@@ -142,7 +145,7 @@ public class UserDirectoryHttpClient implements UserDirectory {
         }
     }
 
-    private record CreateUserPayload(String email, String name, String phone, String role) {
+    private record CreateUserPayload(String email, String name, String phone, Role role) {
     }
 
     private record InternalUserResponse(UUID id, String email, String name, String phone, String role, String status) {

@@ -58,11 +58,28 @@ type AuditLogPage {
   totalPages: Int!
 }
 
-input RegisterInput { email: String!  name: String!  phone: String  password: String! }
-input LoginInput { email: String!  password: String! }
-input RequestPasswordResetInput { email: String! }
-input ResetPasswordInput { token: String!  newPassword: String! }
-input UpdateProfileInput { name: String  phone: String }
+"Le mot de passe fait 10 à 128 caractères. Le rôle est toujours CONDUCTEUR (les autres comptes sont créés par un administrateur)."
+input RegisterInput {
+  email: String!
+  name: String!
+  phone: String
+  password: String! }
+
+input LoginInput {
+  email: String!
+  password: String! }
+
+input RequestPasswordResetInput {
+  email: String! }
+
+"newPassword : 10 à 128 caractères"
+input ResetPasswordInput {
+  token: String!
+  newPassword: String! }
+
+input UpdateProfileInput {
+  name: String
+  phone: String }
 
 type Query {
   "Profil de l'utilisateur connecté"
@@ -76,9 +93,13 @@ type Query {
 }
 
 type Mutation {
+  "Crée un compte CONDUCTEUR et le connecte. Erreurs : CONFLICT (reason EMAIL_ALREADY_USED)"
   register(input: RegisterInput!): AuthPayload!
+  "Erreurs : UNAUTHENTICATED (INVALID_CREDENTIALS), FORBIDDEN (ACCOUNT_LOCKED, ACCOUNT_SUSPENDED), RATE_LIMITED"
   login(input: LoginInput!): AuthPayload!
+  "Rotation : l'ancien refresh token devient inutilisable. Erreurs : UNAUTHENTICATED (INVALID_REFRESH_TOKEN, REFRESH_TOKEN_REUSE)"
   refreshToken(refreshToken: String!): AuthPayload!
+  "Ne demande pas de jeton d'accès : le refresh token suffit (utilisable même si le jeton d'accès a expiré)"
   logout(refreshToken: String!): Boolean!
   "Répond toujours true, que l'e-mail existe ou non"
   requestPasswordReset(input: RequestPasswordResetInput!): Boolean!

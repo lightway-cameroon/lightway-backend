@@ -24,6 +24,15 @@ class ErrorMapperTest {
         assertEquals("EMAIL_ALREADY_USED", m.extensions().get("reason"));
     }
 
+    @ParameterizedTest
+    @CsvSource({"401,INVALID_CREDENTIALS,UNAUTHENTICATED", "401,REFRESH_TOKEN_REUSE,UNAUTHENTICATED",
+            "403,ACCOUNT_SUSPENDED,FORBIDDEN", "403,ACCOUNT_LOCKED,FORBIDDEN", "409,EMAIL_ALREADY_USED,CONFLICT"})
+    void mapsAuthServiceCodes(int status, String reason, String code) {
+        var m = ErrorMapper.map(status, ("{\"code\":\"" + reason + "\"}").getBytes(StandardCharsets.UTF_8));
+        assertEquals(code, m.code());
+        assertEquals(reason, m.extensions().get("reason"));
+    }
+
     @Test
     void ignoresMalformedReasonAndBody() {
         assertFalse(ErrorMapper.map(409, "{\"code\":\"<script>\"}".getBytes(StandardCharsets.UTF_8)).extensions().containsKey("reason"));

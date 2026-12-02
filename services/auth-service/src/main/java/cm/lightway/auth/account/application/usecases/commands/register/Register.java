@@ -49,14 +49,15 @@ public class Register {
         if (input.name() == null || input.name().isBlank()) {
             throw new DomainValidationException("Le nom est obligatoire");
         }
+        System.out.println("email  okay");
         PasswordPolicy.validate(input.password());
         if (credentials.existsByEmail(email.value())) {
             throw new EmailAlreadyUsedException();
         }
-
+        System.out.println("password  okay");
         Role role = input.role() == null ? Role.CONDUCTEUR : input.role();
         String encodedPassword = passwordHasher.hash(input.password());
-
+        System.out.println("start error");
         UserDirectory.CreatedUser created = userDirectory.createUser(
                 email.value(),
                 input.name().trim(),
@@ -65,6 +66,7 @@ public class Register {
                 input.correlationId(),
                 input.ipAddress()
         );
+        System.out.println("end error");
 
         Instant now = clock.instant();
         Credential credential = Credential.create(
@@ -74,13 +76,17 @@ public class Register {
                 created.role() == null ? role : created.role(),
                 now
         );
+        System.out.println("after credentials");
 
         try {
             credentials.save(credential);
+            System.out.println("after credential save");
         } catch (RuntimeException failure) {
+            System.out.println("error on charge");
             compensate(created.userId(), input.correlationId());
             throw failure;
         }
+        System.out.println("before publishing");
 
         events.publish(new CredentialCreated(
                 UUID.randomUUID(),
@@ -90,6 +96,8 @@ public class Register {
                 credential.userId(),
                 credential.role().name()
         ));
+
+        System.out.println("after publishing");
 
         IssuedTokens tokens = tokenIssuer.issueFor(credential.userId(), credential.role().name());
         return new RegisterOutput(credential.userId(), tokens);

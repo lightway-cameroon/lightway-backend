@@ -24,13 +24,16 @@ public class FakeUserDirectory implements UserDirectory {
             String correlationId,
             String ipAddress
     ) {
+        System.out.println("start creqting user");
         boolean exists = users.values().stream().anyMatch(user -> user.email().equals(email));
         if (exists) {
             throw new EmailAlreadyUsedException();
         }
+        System.out.println("creqting user after existing verficqtion");
         UUID id = UUID.randomUUID();
         CreatedUser created = new CreatedUser(id, email, role, "ACTIF");
         users.put(id, created);
+        System.out.println("create user end");
         return created;
     }
 

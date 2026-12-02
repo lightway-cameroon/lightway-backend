@@ -1,6 +1,7 @@
 server:
   port: ${PORT:4000}
   shutdown: graceful
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
 
 spring:
   application:
@@ -24,9 +25,9 @@ management:
         enabled: true   # /actuator/health/liveness et /readiness
 
 lightway:
-  auth-url: ${AUTH_URL:http://localhost:8081}
-  users-url: ${USERS_URL:http://localhost:8082}
-  jwks-url: ${JWKS_URL:http://localhost:8081/.well-known/jwks.json}
+  auth-url: ${AUTH_URL:http://localhost:8084}
+  users-url: ${USERS_URL:http://localhost:8085}
+  jwks-url: ${JWKS_URL:http://localhost:8084/.well-known/jwks.json}
   jwt-issuer: ${JWT_ISSUER:lightway-auth}
   jwt-audience: ${JWT_AUDIENCE:lightway-api}
   timeout-ms: ${REQUEST_TIMEOUT_MS:2000}
