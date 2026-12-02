@@ -1,5 +1,5 @@
 server:
-  port: 8082
+  port: ${SPRING_APP_PORT:8085}
   error:
     include-message: never
     include-stacktrace: never
@@ -10,8 +10,8 @@ spring:
     name: utilisateurs-service
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/utilisateurs}
-    username: ${SPRING_DATASOURCE_USERNAME:utilisateurs}
-    password: ${SPRING_DATASOURCE_PASSWORD:utilisateurs}
+    username: ${SPRING_DATASOURCE_USERNAME:user}
+    password: ${SPRING_DATASOURCE_PASSWORD:user}
   jpa:
     open-in-view: false
     hibernate:
@@ -56,7 +56,7 @@ springdoc:
 
 app:
   internal-token: ${APP_INTERNAL_TOKEN:dev-internal-token}
-  jwks-url: ${APP_JWKS_URL:http://localhost:8081/.well-known/jwks.json}
+  jwks-url: ${APP_JWKS_URL:http://localhost:8084/.well-known/jwks.json}
   rabbit:
     exchange: lightway.events
 

@@ -45,6 +45,7 @@ public class InternalUserController {
                 RequestContext.correlationId(request),
                 RequestContext.clientIp(request)
         ));
+        System.out.println("User created with ID: " + output.user().id());
         var response = UserResponse.from(output.user());
         var location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(response.id()).toUri();
         return ResponseEntity.created(location).body(response);
