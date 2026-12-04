@@ -9,10 +9,18 @@ spring:
   graphql:
     path: /graphql
     graphiql:
-      enabled: false
+      enabled: ${GRAPHIQL_ENABLED:true}
     schema:
       introspection:
         enabled: ${GRAPHQL_INTROSPECTION:true}   # mettre false en préprod/production
+  doc:
+    api-docs:
+      path: /v3/api-docs
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: ${SWAGGER_ENABLED:true}   # mettre false en préprod/production
 
 management:
   endpoints:
