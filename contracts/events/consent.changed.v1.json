@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lightway.cm/events/consent.changed/v1",
+  "title": "consent.changed",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["eventId", "type", "version", "occurredAt", "producer", "data"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "type": { "const": "consent.changed" },
+    "version": { "type": "integer", "minimum": 1 },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "correlationId": { "type": ["string", "null"] },
+    "producer": { "const": "utilisateurs-service" },
+    "data": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["userId", "purpose", "accepted", "textVersion"],
+      "properties": {
+        "userId": { "type": "string", "format": "uuid" },
+        "purpose": {
+          "enum": [
+            "LOCALISATION_ARRIERE_PLAN",
+            "STATISTIQUES_ANONYMES",
+            "PARTAGE_SCORE_ENTREPRISE"
+          ]
+        },
+        "accepted": { "type": "boolean" },
+        "textVersion": { "type": "string" }
+      }
+    }
+  }
+}
