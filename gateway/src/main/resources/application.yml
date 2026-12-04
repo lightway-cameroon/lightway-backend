@@ -1,0 +1,44 @@
+server:
+  port: ${PORT:4000}
+  shutdown: graceful
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
+
+spring:
+  application:
+    name: gateway
+  graphql:
+    path: /graphql
+    graphiql:
+      enabled: ${GRAPHIQL_ENABLED:true}
+    schema:
+      introspection:
+        enabled: ${GRAPHQL_INTROSPECTION:true}   # mettre false en préprod/production
+  doc:
+    api-docs:
+      path: /v3/api-docs
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: ${SWAGGER_ENABLED:true}   # mettre false en préprod/production
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true   # /actuator/health/liveness et /readiness
+
+lightway:
+  auth-url: ${AUTH_URL:http://localhost:8084}
+  users-url: ${USERS_URL:http://localhost:8085}
+  jwks-url: ${JWKS_URL:http://localhost:8084/.well-known/jwks.json}
+  jwt-issuer: ${JWT_ISSUER:lightway-auth}
+  jwt-audience: ${JWT_AUDIENCE:lightway-api}
+  timeout-ms: ${REQUEST_TIMEOUT_MS:2000}
+  cors-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:5173}
+  max-query-depth: ${MAX_QUERY_DEPTH:8}
+  max-query-complexity: ${MAX_QUERY_COMPLEXITY:200}

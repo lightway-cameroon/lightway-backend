@@ -1,0 +1,95 @@
+server:
+  port: ${SPRING_APP_PORT:8084}
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+
+spring:
+  application:
+    name: auth-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/auths}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:root}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:guest}
+    password: ${SPRING_RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        acknowledge-mode: auto
+        default-requeue-rejected: false
+        prefetch: 10
+        retry:
+          enabled: true
+          initial-interval: 1s
+          multiplier: 2
+          max-interval: 10s
+          max-attempts: 3
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USER:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+springdoc:
+  api-docs:
+    enabled: ${APP_API_DOCS_ENABLED:true}
+  swagger-ui:
+    enabled: ${APP_API_DOCS_ENABLED:true}
+
+app:
+  internal-token: ${APP_INTERNAL_TOKEN:dev-internal-token}
+  users-base-url: ${APP_USERS_BASE_URL:http://localhost:8085}
+  users-timeout-ms: ${APP_USERS_TIMEOUT_MS:2000}
+  jwt:
+    issuer: ${APP_JWT_ISSUER:lightway-auth}
+    audience: ${APP_JWT_AUDIENCE:lightway-api}
+    access-token-ttl-seconds: ${APP_JWT_ACCESS_TTL_SECONDS:900}
+    private-key-file: ${APP_JWT_PRIVATE_KEY_FILE:}
+    key-id: ${APP_JWT_KEY_ID:lightway-auth-v1}
+    require-explicit-key: false
+  rate-limit:
+    enabled: ${APP_RATE_LIMIT_ENABLED:true}
+    max-requests: ${APP_RATE_LIMIT_MAX_REQUESTS:10}
+    window-seconds: ${APP_RATE_LIMIT_WINDOW_SECONDS:60}
+  bootstrap:
+    admin-email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    admin-name: ${BOOTSTRAP_ADMIN_NAME:Administrateur LightWay}
+    admin-password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+  mail:
+    enabled: ${APP_MAIL_ENABLED:false}
+    from: ${APP_MAIL_FROM:no-reply@lightway.cm}
+    reset-base-url: ${APP_MAIL_RESET_BASE_URL:}
+  rabbit:
+    exchange: lightway.events
+  cleanup:
+    cron: "0 0 3 * * *"
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %5p [%X{correlationId:-}] %logger{36} : %m%n"

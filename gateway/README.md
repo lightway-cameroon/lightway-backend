@@ -1,0 +1,35 @@
+# LightWay — Gateway GraphQL (Spring Boot)
+
+Point d'entrée unique des clients. Sans base de données : elle vérifie le jeton JWT, traduit GraphQL → REST
+vers les services Authentification et Utilisateurs, et renvoie des codes d'erreur stables.
+
+## Lancer
+```bash
+mvn spring-boot:run          # http://localhost:4000/graphql   (variables : voir .env.example)
+mvn test
+docker build -t lightway-gateway .
+```
+Java 21, Spring Boot 3.4.x. Dépendances : web, graphql, oauth2-resource-server, actuator.
+
+## Structure
+- `resources/graphql/schema.graphqls` : le contrat GraphQL (schéma d'abord), à copier dans `contracts/graphql/`.
+- `config/` : sécurité JWT (JWKS, claim `role`), CORS, limites de profondeur/complexité, clients REST (délai 2 s).
+- `common/` : X-Correlation-Id, conversion des erreurs en codes (`UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`,
+  `CONFLICT`, `VALIDATION_FAILED`, `RATE_LIMITED`, `SERVICE_UNAVAILABLE`, `INTERNAL`).
+- `auth/` et `users/` : un contrôleur par service, sans logique métier.
+
+Règles : tout est protégé par `@PreAuthorize` ; `register`, `login`, `refreshToken`, mot de passe oublié/réinitialisation sont publics.
+Les routes `/internal/**` des services ne sont jamais appelées. Le code métier du service est dans `extensions.reason`.
+
+## Contrats REST
+**Utilisateurs** : aligné sur le code de `utilisateurs-service` (contrôleurs, réponses, Problem Details).
+Pages `{content,page,size,totalElements,totalPages}` ; filtres admin `status`, `email` ; consentements réservés au rôle
+CONDUCTEUR ; `DELETE /admin/users/{id}` renvoie le compte. Erreurs : `code` métier (→ `extensions.reason`) et `errors[{field,message}]`.
+
+**Authentification** : le service n'est pas encore codé, ce contrat est **supposé** :
+`POST /auth/register|login|refresh|logout`, `/auth/password/forgot|reset` → `{accessToken, refreshToken, expiresIn}` ;
+JWKS sur `JWKS_URL`, claims `iss`, `aud`, `sub`, `role`. À ajuster dès que le service existe.
+Attention : `utilisateurs-service` ne vérifie ni `iss` ni `aud`, la gateway si : les jetons de l'Auth doivent les contenir.
+
+## Volontairement absent (à ajouter quand le besoin apparaît)
+Limitation de débit (login), disjoncteur/retry (Resilience4j), DataLoader, services Référentiel/Signalements/Alertes/Navigation.

@@ -1,0 +1,115 @@
+enum Role { CONDUCTEUR ADMINISTRATEUR }
+enum AccountStatus { ACTIF SUSPENDU SUPPRIME }
+enum ConsentPurpose { LOCALISATION_ARRIERE_PLAN STATISTIQUES_ANONYMES PARTAGE_SCORE_ENTREPRISE }
+
+type AuthPayload {
+  accessToken: String!
+  refreshToken: String!
+  "Durée de vie du jeton d'accès, en secondes"
+  expiresIn: Int!
+}
+
+type User {
+  id: ID!
+  email: String!
+  name: String!
+  phone: String
+  role: Role!
+  status: AccountStatus!
+  suspensionReason: String
+  createdAt: String!
+  "Absent dans les listes"
+  updatedAt: String
+  deletedAt: String
+}
+
+type UserPage {
+  content: [User!]!
+  page: Int!
+  size: Int!
+  totalElements: Int!
+  totalPages: Int!
+}
+
+type Consent {
+  purpose: ConsentPurpose!
+  accepted: Boolean
+  textVersion: String
+  decidedAt: String
+}
+
+type AuditLog {
+  id: ID!
+  actorId: ID
+  actorRole: String
+  action: String!
+  targetType: String
+  targetId: String
+  details: String
+  ipAddress: String
+  occurredAt: String!
+}
+
+type AuditLogPage {
+  content: [AuditLog!]!
+  page: Int!
+  size: Int!
+  totalElements: Int!
+  totalPages: Int!
+}
+
+"Le mot de passe fait 10 à 128 caractères. Le rôle est toujours CONDUCTEUR (les autres comptes sont créés par un administrateur)."
+input RegisterInput {
+  email: String!
+  name: String!
+  phone: String
+  password: String! }
+
+input LoginInput {
+  email: String!
+  password: String! }
+
+input RequestPasswordResetInput {
+  email: String! }
+
+"newPassword : 10 à 128 caractères"
+input ResetPasswordInput {
+  token: String!
+  newPassword: String! }
+
+input UpdateProfileInput {
+  name: String
+  phone: String }
+
+type Query {
+  "Profil de l'utilisateur connecté"
+  me: User!
+  myConsents: [Consent!]!
+  "Administrateur : liste paginée des comptes (filtre email)"
+  users(page: Int = 0, size: Int = 20, email: String, status: AccountStatus): UserPage!
+  user(id: ID!): User!
+  "from et to : dates ISO 8601 (ex. 2026-11-01T00:00:00Z)"
+  auditLogs(page: Int = 0, size: Int = 20, action: String, targetType: String, from: String, to: String): AuditLogPage!
+}
+
+type Mutation {
+  "Crée un compte CONDUCTEUR et le connecte. Erreurs : CONFLICT (reason EMAIL_ALREADY_USED)"
+  register(input: RegisterInput!): AuthPayload!
+  "Erreurs : UNAUTHENTICATED (INVALID_CREDENTIALS), FORBIDDEN (ACCOUNT_LOCKED, ACCOUNT_SUSPENDED), RATE_LIMITED"
+  login(input: LoginInput!): AuthPayload!
+  "Rotation : l'ancien refresh token devient inutilisable. Erreurs : UNAUTHENTICATED (INVALID_REFRESH_TOKEN, REFRESH_TOKEN_REUSE)"
+  refreshToken(refreshToken: String!): AuthPayload!
+  "Ne demande pas de jeton d'accès : le refresh token suffit (utilisable même si le jeton d'accès a expiré)"
+  logout(refreshToken: String!): Boolean!
+  "Répond toujours true, que l'e-mail existe ou non"
+  requestPasswordReset(input: RequestPasswordResetInput!): Boolean!
+  resetPassword(input: ResetPasswordInput!): Boolean!
+
+  updateMyProfile(input: UpdateProfileInput!): User!
+  setConsent(purpose: ConsentPurpose!, accepted: Boolean!, textVersion: String!): Consent!
+
+  suspendUser(id: ID!, reason: String!): User!
+  reactivateUser(id: ID!): User!
+  "Supprime (anonymise) le compte et renvoie son état final"
+  deleteUser(id: ID!): User!
+}
