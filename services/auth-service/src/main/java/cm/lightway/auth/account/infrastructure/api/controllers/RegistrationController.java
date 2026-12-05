@@ -32,10 +32,6 @@ public class RegistrationController {
             @Valid @RequestBody RegisterRequest body,
             HttpServletRequest request
     ) {
-        System.out.println(body.name());
-        System.out.println(body.email());
-        System.out.println(body.password());
-        System.out.println(body.phone());
         var output = register.execute(new RegisterInput(
                 body.email(),
                 body.name(),
@@ -45,8 +41,6 @@ public class RegistrationController {
                 RequestContext.correlationId(request),
                 RequestContext.clientIp(request)
         ));
-        System.out.println("Done");
-
         return ResponseEntity.status(HttpStatus.CREATED).body(TokensResponse.from(output.tokens()));
     }
 }

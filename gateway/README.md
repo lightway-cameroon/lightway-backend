@@ -1,7 +1,7 @@
 # LightWay — Gateway GraphQL (Spring Boot)
 
 Point d'entrée unique des clients. Sans base de données : elle vérifie le jeton JWT, traduit GraphQL → REST
-vers les services Authentification et Utilisateurs, et renvoie des codes d'erreur stables.
+vers les services Authentification et Utilisateurs découverts via Eureka, et renvoie des codes d'erreur stables.
 
 ## Lancer
 ```bash
@@ -9,7 +9,11 @@ mvn spring-boot:run          # http://localhost:4000/graphql   (variables : voir
 mvn test
 docker build -t lightway-gateway .
 ```
-Java 21, Spring Boot 3.4.x. Dépendances : web, graphql, oauth2-resource-server, actuator.
+Java 21, Spring Boot 4.0.x, Spring Cloud 2025.1.x. La gateway s'enregistre dans Eureka et utilise le load balancer
+Spring Cloud pour résoudre `auth-service` et `utilisateurs-service` (ainsi que l'URL JWKS).
+
+Configurer `EUREKA_SERVER_URL` vers le serveur Eureka. `AUTH_URL`, `USERS_URL` et `JWKS_URL` acceptent aussi des URL
+directes pour le développement local ou les déploiements sans découverte.
 
 ## Structure
 - `resources/graphql/schema.graphqls` : le contrat GraphQL (schéma d'abord), à copier dans `contracts/graphql/`.
