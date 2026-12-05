@@ -26,6 +26,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.client.RestTemplate;
 
 @Configuration
 @EnableMethodSecurity
@@ -46,8 +47,8 @@ public class SecurityConfig {
     }
 
     @Bean
-    JwtDecoder jwtDecoder(GatewayProperties p) {
-        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(p.jwksUrl()).build();
+    JwtDecoder jwtDecoder(GatewayProperties p, @Qualifier("jwksRestTemplate") RestTemplate restTemplate) {
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(p.jwksUrl()).restOperations(restTemplate).build();
         OAuth2TokenValidator<Jwt> audience = jwt -> jwt.getAudience() != null && jwt.getAudience().contains(p.jwtAudience())
             ? OAuth2TokenValidatorResult.success()
             : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Audience invalide", null));
