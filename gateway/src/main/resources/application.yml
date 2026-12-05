@@ -17,6 +17,15 @@ spring:
     api-docs:
       path: /v3/api-docs
 
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
@@ -33,12 +42,12 @@ management:
         enabled: true   # /actuator/health/liveness et /readiness
 
 lightway:
-  auth-url: ${AUTH_URL:http://localhost:8084}
-  users-url: ${USERS_URL:http://localhost:8085}
-  jwks-url: ${JWKS_URL:http://localhost:8084/.well-known/jwks.json}
+  auth-url: ${AUTH_URL:http://auth-service}
+  users-url: ${USERS_URL:http://utilisateurs-service}
+  jwks-url: ${JWKS_URL:http://auth-service/.well-known/jwks.json}
   jwt-issuer: ${JWT_ISSUER:lightway-auth}
   jwt-audience: ${JWT_AUDIENCE:lightway-api}
-  timeout-ms: ${REQUEST_TIMEOUT_MS:2000}
+  timeout-ms: ${REQUEST_TIMEOUT_MS:3000}
   cors-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:5173}
   max-query-depth: ${MAX_QUERY_DEPTH:8}
   max-query-complexity: ${MAX_QUERY_COMPLEXITY:200}
