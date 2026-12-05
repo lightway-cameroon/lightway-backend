@@ -11,7 +11,7 @@ spring:
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/auths}
     username: ${SPRING_DATASOURCE_USERNAME:postgres}
-    password: ${SPRING_DATASOURCE_PASSWORD:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
   jpa:
     open-in-view: false
     hibernate:
@@ -45,7 +45,15 @@ spring:
       mail.smtp.auth: ${SMTP_AUTH:false}
       mail.smtp.starttls.enable: ${SMTP_STARTTLS:false}
 
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+
 management:
+  health:
+    mail:
+      enabled: ${app.mail.enabled:false}
   endpoints:
     web:
       exposure:
@@ -65,7 +73,7 @@ springdoc:
 app:
   internal-token: ${APP_INTERNAL_TOKEN:dev-internal-token}
   users-base-url: ${APP_USERS_BASE_URL:http://localhost:8085}
-  users-timeout-ms: ${APP_USERS_TIMEOUT_MS:2000}
+  users-timeout-ms: ${APP_USERS_TIMEOUT_MS:3000}
   jwt:
     issuer: ${APP_JWT_ISSUER:lightway-auth}
     audience: ${APP_JWT_AUDIENCE:lightway-api}
@@ -78,9 +86,9 @@ app:
     max-requests: ${APP_RATE_LIMIT_MAX_REQUESTS:10}
     window-seconds: ${APP_RATE_LIMIT_WINDOW_SECONDS:60}
   bootstrap:
-    admin-email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    admin-email: ${BOOTSTRAP_ADMIN_EMAIL:admin@example.cm}
     admin-name: ${BOOTSTRAP_ADMIN_NAME:Administrateur LightWay}
-    admin-password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+    admin-password: ${BOOTSTRAP_ADMIN_PASSWORD:changeme-me}
   mail:
     enabled: ${APP_MAIL_ENABLED:false}
     from: ${APP_MAIL_FROM:no-reply@lightway.cm}

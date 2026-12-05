@@ -3,10 +3,16 @@ package cm.lightway.gateway.config;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import org.slf4j.MDC;
+import org.springframework.beans.factory.config.ConfigurableBeanFactory;
+import org.springframework.boot.restclient.autoconfigure.RestClientBuilderConfigurer;
+import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
+import org.springframework.context.annotation.Scope;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -17,22 +23,39 @@ import cm.lightway.gateway.common.UpstreamException;
 public class RestClientsConfig {
 
     @Bean
-    RestClient authRestClient(GatewayProperties p) {
-        return build(p.authUrl(), p.timeoutMs());
+    @LoadBalanced
+    @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+    RestClient.Builder loadBalancedRestClientBuilder(RestClientBuilderConfigurer configurer) {
+        return configurer.configure(RestClient.builder());
     }
 
     @Bean
-    RestClient usersRestClient(GatewayProperties p) {
-        return build(p.usersUrl(), p.timeoutMs());
+    @Primary
+    @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+    RestClient.Builder restClientBuilder(RestClientBuilderConfigurer configurer) {
+        return configurer.configure(RestClient.builder());
     }
 
-    private RestClient build(String baseUrl, int timeoutMs) {
-        HttpClient http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofMillis(timeoutMs)).build();
-        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(http);
-        factory.setReadTimeout(Duration.ofMillis(timeoutMs));
-        return RestClient.builder()
+    @Bean
+    @LoadBalanced
+    RestTemplate jwksRestTemplate(GatewayProperties p) {
+        return new RestTemplate(requestFactory(p.timeoutMs()));
+    }
+
+    @Bean
+    RestClient authRestClient(@LoadBalanced RestClient.Builder builder, GatewayProperties p) {
+        return build(builder, p.authUrl(), p.timeoutMs());
+    }
+
+    @Bean
+    RestClient usersRestClient(@LoadBalanced RestClient.Builder builder, GatewayProperties p) {
+        return build(builder, p.usersUrl(), p.timeoutMs());
+    }
+
+    private RestClient build(RestClient.Builder builder, String baseUrl, int timeoutMs) {
+        return builder.clone()
             .baseUrl(baseUrl)
-            .requestFactory(factory)
+            .requestFactory(requestFactory(timeoutMs))
             .requestInterceptor((request, body, execution) -> {
                 String id = MDC.get(CorrelationIdFilter.MDC_KEY);
                 if (id != null) request.getHeaders().set(CorrelationIdFilter.HEADER, id);
@@ -53,5 +76,12 @@ public class RestClientsConfig {
                 throw new UpstreamException(res.getStatusCode().value(), body);
             })
             .build();
+    }
+
+    private JdkClientHttpRequestFactory requestFactory(int timeoutMs) {
+        HttpClient http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofMillis(timeoutMs)).build();
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(http);
+        factory.setReadTimeout(Duration.ofMillis(timeoutMs));
+        return factory;
     }
 }
