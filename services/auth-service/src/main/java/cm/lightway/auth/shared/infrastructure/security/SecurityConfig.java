@@ -22,6 +22,7 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(
         HttpSecurity http,
         RateLimitFilter rateLimitFilter,
+        InternalTokenFilter internalTokenFilter,
         ProblemWriter problemWriter
     ) throws Exception {
         http
@@ -43,6 +44,7 @@ public class SecurityConfig {
                     "/auth/password/forgot",
                     "/auth/password/reset"
                 ).permitAll()
+                .requestMatchers("/internal/**").hasRole("INTERNAL")
                 .anyRequest().denyAll()
             )
             .exceptionHandling(errors -> errors
@@ -51,6 +53,7 @@ public class SecurityConfig {
                 .accessDeniedHandler((request, response, exception) -> problemWriter.write(
                     response, 403, "FORBIDDEN", "Accès refusé", "Opération non autorisée"))
             )
+            .addFilterBefore(internalTokenFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

@@ -26,6 +26,7 @@ import cm.lightway.auth.shared.infrastructure.configuration.AuthProperties.MailP
 import cm.lightway.auth.shared.infrastructure.configuration.AuthProperties.RabbitProperties;
 import cm.lightway.auth.shared.infrastructure.configuration.AuthProperties.RateLimitProperties;
 import cm.lightway.auth.shared.infrastructure.exception.GlobalExceptionHandler;
+import cm.lightway.auth.shared.infrastructure.security.InternalTokenFilter;
 import cm.lightway.auth.shared.infrastructure.security.ProblemWriter;
 import cm.lightway.auth.shared.infrastructure.security.RateLimitFilter;
 import cm.lightway.auth.shared.infrastructure.security.SecurityConfig;
@@ -64,6 +65,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import({
         SecurityConfig.class,
         RateLimitFilter.class,
+        InternalTokenFilter.class,
         ProblemWriter.class,
         CorrelationIdFilter.class,
         GlobalExceptionHandler.class,

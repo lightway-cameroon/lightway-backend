@@ -2,6 +2,9 @@ package cm.lightway.utilisateurs.user.application;
 
 import cm.lightway.utilisateurs.support.InMemoryUserRepository;
 import cm.lightway.utilisateurs.support.RecordingEventPublisher;
+import cm.lightway.utilisateurs.user.application.gateways.AdministratorCredentialGateway;
+import cm.lightway.utilisateurs.user.application.usecases.commands.createadministrator.CreateAdministrator;
+import cm.lightway.utilisateurs.user.application.usecases.commands.createadministrator.CreateAdministratorInput;
 import cm.lightway.utilisateurs.user.application.usecases.commands.createuser.CreateUser;
 import cm.lightway.utilisateurs.user.application.usecases.commands.createuser.CreateUserInput;
 import cm.lightway.utilisateurs.user.application.usecases.commands.deleteuser.DeleteUser;
@@ -20,7 +23,9 @@ import cm.lightway.utilisateurs.user.domain.enums.AccountStatus;
 import cm.lightway.utilisateurs.user.domain.enums.Role;
 import cm.lightway.utilisateurs.user.domain.events.UserEvents.UserCreated;
 import cm.lightway.utilisateurs.user.domain.events.UserEvents.UserDeleted;
+import cm.lightway.utilisateurs.user.domain.valueobjects.Email;
 import cm.lightway.utilisateurs.user.domain.events.UserEvents.UserSuspended;
+import cm.lightway.utilisateurs.user.domain.exceptions.AdministratorProvisioningException;
 import cm.lightway.utilisateurs.user.domain.exceptions.EmailAlreadyUsedException;
 import cm.lightway.utilisateurs.user.domain.exceptions.ForbiddenOperationException;
 import cm.lightway.utilisateurs.user.domain.exceptions.InvalidStatusChangeException;
@@ -30,6 +35,7 @@ import org.junit.jupiter.api.Test;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -198,5 +204,78 @@ class UserAccountUseCasesTest {
         var page = new ListUsers(users).execute(new ListUsersInput(admin.user().id(), AccountStatus.ACTIF, "ada", 0, 20));
         assertEquals(1, page.page().totalElements());
         assertEquals("ada@lightway.cm", page.page().items().getFirst().email());
+    }
+
+    @Test
+    void listHidesTheSuperAdministratorAndTheCaller() {
+        var superAdmin = createUser.execute(new CreateUserInput(
+                "root@lightway.cm", "Root", null, Role.SUPER_ADMINISTRATEUR, null, null));
+        var admin = createUser.execute(new CreateUserInput(
+                "admin@lightway.cm", "Admin", null, Role.ADMINISTRATEUR, null, null));
+        createUser.execute(new CreateUserInput(
+                "other@lightway.cm", "Other", null, Role.ADMINISTRATEUR, null, null));
+        createUser.execute(new CreateUserInput("ada@lightway.cm", "Ada", null, null, null, null));
+
+        var asAdmin = new ListUsers(users).execute(new ListUsersInput(admin.user().id(), null, null, 0, 20));
+        assertEquals(2, asAdmin.page().totalElements());
+        assertTrue(asAdmin.page().items().stream().noneMatch(item -> item.email().equals("root@lightway.cm")));
+        assertTrue(asAdmin.page().items().stream().noneMatch(item -> item.email().equals("admin@lightway.cm")));
+        assertTrue(asAdmin.page().items().stream().anyMatch(item -> item.email().equals("other@lightway.cm")));
+        assertTrue(asAdmin.page().items().stream().anyMatch(item -> item.email().equals("ada@lightway.cm")));
+
+        var asSuper = new ListUsers(users).execute(new ListUsersInput(superAdmin.user().id(), null, null, 0, 20));
+        assertEquals(3, asSuper.page().totalElements());
+        assertTrue(asSuper.page().items().stream().noneMatch(item -> item.email().equals("root@lightway.cm")));
+        assertTrue(asSuper.page().items().stream().anyMatch(item -> item.email().equals("admin@lightway.cm")));
+    }
+
+    @Test
+    void onlyTheSuperAdministratorCanCreateAnAdministrator() {
+        var admin = createUser.execute(new CreateUserInput(
+                "admin@lightway.cm", "Admin", null, Role.ADMINISTRATEUR, null, null));
+        var superAdmin = createUser.execute(new CreateUserInput(
+                "root@lightway.cm", "Root", null, Role.SUPER_ADMINISTRATEUR, null, null));
+        var gateway = new RecordingCredentialGateway();
+        var createAdministrator = new CreateAdministrator(users, createUser, deleteUser, gateway);
+
+        assertThrows(ForbiddenOperationException.class, () -> createAdministrator.execute(new CreateAdministratorInput(
+                admin.user().id(), "new@lightway.cm", "Nouvel Admin", null, "MotDePasseSolide1", null, null)));
+        assertNull(gateway.userId);
+
+        var created = createAdministrator.execute(new CreateAdministratorInput(
+                superAdmin.user().id(), "new@lightway.cm", "Nouvel Admin", "+237699000000", "MotDePasseSolide1", "corr", null));
+        assertEquals("ADMINISTRATEUR", created.user().role());
+        assertEquals("new@lightway.cm", created.user().email());
+        assertEquals(created.user().id(), gateway.userId);
+        assertEquals("MotDePasseSolide1", gateway.password);
+    }
+
+    @Test
+    void compensatesTheProfileWhenTheAdministratorCredentialCannotBeStored() {
+        var superAdmin = createUser.execute(new CreateUserInput(
+                "root@lightway.cm", "Root", null, Role.SUPER_ADMINISTRATEUR, null, null));
+        var gateway = new RecordingCredentialGateway();
+        gateway.failure = new AdministratorProvisioningException();
+        var createAdministrator = new CreateAdministrator(users, createUser, deleteUser, gateway);
+
+        assertThrows(AdministratorProvisioningException.class, () -> createAdministrator.execute(new CreateAdministratorInput(
+                superAdmin.user().id(), "new@lightway.cm", "Nouvel Admin", null, "MotDePasseSolide1", "corr", null)));
+        assertTrue(users.findByEmail(new Email("new@lightway.cm")).isEmpty());
+        assertTrue(events.events().stream().anyMatch(UserDeleted.class::isInstance));
+    }
+
+    private static final class RecordingCredentialGateway implements AdministratorCredentialGateway {
+        private UUID userId;
+        private String password;
+        private RuntimeException failure;
+
+        @Override
+        public void create(UUID userId, String email, String password, String correlationId) {
+            this.userId = userId;
+            this.password = password;
+            if (failure != null) {
+                throw failure;
+            }
+        }
     }
 }

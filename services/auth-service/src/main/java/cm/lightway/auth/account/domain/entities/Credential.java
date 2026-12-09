@@ -94,6 +94,20 @@ public class Credential {
         this.updatedAt = now;
     }
 
+    public Credential withRole(Role newRole, Instant now) {
+        return reconstitute(
+                userId,
+                email,
+                passwordHash,
+                Objects.requireNonNull(newRole, "role obligatoire"),
+                status,
+                failedAttempts,
+                lockedUntil,
+                createdAt,
+                Objects.requireNonNull(now, "updatedAt obligatoire")
+        );
+    }
+
     public void changePassword(PasswordHash newPasswordHash, Instant now) {
         this.passwordHash = Objects.requireNonNull(newPasswordHash, "newPasswordHash obligatoire");
         this.failedAttempts = 0;

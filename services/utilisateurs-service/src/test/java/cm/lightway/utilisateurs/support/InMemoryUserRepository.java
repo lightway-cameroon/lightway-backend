@@ -44,6 +44,8 @@ public final class InMemoryUserRepository implements UserRepository {
                     }
                     return user.email().value().contains(criteria.emailContains().trim().toLowerCase(Locale.ROOT));
                 })
+                .filter(user -> criteria.excludeUserId() == null || !user.id().equals(criteria.excludeUserId()))
+                .filter(user -> criteria.excludedRole() == null || user.role() != criteria.excludedRole())
                 .sorted(Comparator.comparing(User::createdAt).reversed())
                 .toList();
         int from = Math.min(criteria.page().page() * criteria.page().size(), filtered.size());

@@ -102,6 +102,7 @@ public class GlobalExceptionHandler {
             case "USER_NOT_FOUND" -> HttpStatus.NOT_FOUND;
             case "EMAIL_ALREADY_USED", "INVALID_STATUS_CHANGE" -> HttpStatus.CONFLICT;
             case "FORBIDDEN_OPERATION", "ACCOUNT_NOT_ACTIVE" -> HttpStatus.FORBIDDEN;
+            case "ACCOUNT_PROVISIONING_FAILED" -> HttpStatus.SERVICE_UNAVAILABLE;
             default -> HttpStatus.BAD_REQUEST;
         };
     }
@@ -112,6 +113,7 @@ public class GlobalExceptionHandler {
             case CONFLICT -> "Conflit";
             case FORBIDDEN -> "Accès refusé";
             case BAD_REQUEST -> "Données invalides";
+            case SERVICE_UNAVAILABLE -> "Service indisponible";
             default -> status.getReasonPhrase();
         };
     }

@@ -19,9 +19,13 @@ public final class ActiveAdministrator {
         }
         User actor = users.findById(actorId)
                 .orElseThrow(() -> new ForbiddenOperationException("Action réservée à un administrateur actif"));
-        if (actor.role() != Role.ADMINISTRATEUR || actor.status() != AccountStatus.ACTIF) {
+        if (!isStaff(actor.role()) || actor.status() != AccountStatus.ACTIF) {
             throw new ForbiddenOperationException("Action réservée à un administrateur actif");
         }
         return actor;
+    }
+
+    public static boolean isStaff(Role role) {
+        return role == Role.ADMINISTRATEUR || role == Role.SUPER_ADMINISTRATEUR;
     }
 }
