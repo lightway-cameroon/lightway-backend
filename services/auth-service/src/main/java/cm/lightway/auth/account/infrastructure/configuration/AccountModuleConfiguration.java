@@ -1,6 +1,7 @@
 package cm.lightway.auth.account.infrastructure.configuration;
 
 import cm.lightway.auth.account.application.gateways.UserDirectory;
+import cm.lightway.auth.account.application.usecases.commands.createstaffcredential.CreateStaffCredential;
 import cm.lightway.auth.account.application.usecases.commands.deletecredential.DeleteCredential;
 import cm.lightway.auth.account.application.usecases.commands.register.Register;
 import cm.lightway.auth.account.application.usecases.commands.syncaccountstatus.SyncAccountStatus;
@@ -36,6 +37,15 @@ public class AccountModuleConfiguration {
             Clock clock
     ) {
         return new SyncAccountStatus(credentials, sessionRevoker, clock);
+    }
+
+    @Bean
+    CreateStaffCredential createStaffCredential(
+            CredentialRepository credentials,
+            PasswordHasher passwordHasher,
+            Clock clock
+    ) {
+        return new CreateStaffCredential(credentials, passwordHasher, clock);
     }
 
     @Bean

@@ -57,6 +57,8 @@ springdoc:
 app:
   internal-token: ${APP_INTERNAL_TOKEN:dev-internal-token}
   jwks-url: ${APP_JWKS_URL:http://localhost:8084/.well-known/jwks.json}
+  auth-base-url: ${APP_AUTH_BASE_URL:http://localhost:8084}
+  auth-timeout-ms: ${APP_AUTH_TIMEOUT_MS:3000}
   rabbit:
     exchange: lightway.events
 

@@ -43,6 +43,15 @@ public class FakeUserDirectory implements UserDirectory {
         compensatedUserIds.add(userId);
     }
 
+    @Override
+    public void assignRole(UUID userId, Role role, String correlationId) {
+        CreatedUser current = users.get(userId);
+        if (current == null) {
+            return;
+        }
+        users.put(userId, new CreatedUser(current.userId(), current.email(), role, current.status()));
+    }
+
     public List<UUID> compensatedUserIds() {
         return List.copyOf(compensatedUserIds);
     }

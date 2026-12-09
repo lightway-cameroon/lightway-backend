@@ -19,7 +19,7 @@
       "properties": {
         "userId": { "type": "string", "format": "uuid" },
         "email": { "type": "string" },
-        "role": { "enum": ["CONDUCTEUR", "ADMINISTRATEUR"] },
+        "role": { "enum": ["CONDUCTEUR", "ADMINISTRATEUR", "SUPER_ADMINISTRATEUR"] },
         "status": { "enum": ["ACTIF", "SUSPENDU", "SUPPRIME"] }
       }
     }

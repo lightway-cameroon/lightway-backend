@@ -17,6 +17,8 @@ public interface UserDirectory {
 
     void deleteUser(UUID userId, String correlationId);
 
+    void assignRole(UUID userId, Role role, String correlationId);
+
     record CreatedUser(UUID userId, String email, Role role, String status) {
     }
 }

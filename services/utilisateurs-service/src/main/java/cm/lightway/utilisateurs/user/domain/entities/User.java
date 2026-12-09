@@ -20,7 +20,7 @@ public final class User {
     private Email email;
     private PersonName name;
     private PhoneNumber phone;
-    private final Role role;
+    private Role role;
     private AccountStatus status;
     private String suspensionReason;
     private final Instant createdAt;
@@ -94,6 +94,17 @@ public final class User {
         this.phone = newPhone;
         this.updatedAt = now;
         return true;
+    }
+
+    public void assignRole(Role newRole, Instant now) {
+        if (newRole == null) {
+            throw new DomainValidationException("Le rôle est obligatoire");
+        }
+        if (status == AccountStatus.SUPPRIME) {
+            throw new ForbiddenOperationException("Un compte supprimé ne peut pas changer de rôle");
+        }
+        this.role = newRole;
+        this.updatedAt = now;
     }
 
     public AccountStatus suspend(UUID actorId, String reason, Instant now) {

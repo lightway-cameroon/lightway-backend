@@ -18,7 +18,7 @@
       "required": ["userId", "role"],
       "properties": {
         "userId": { "type": "string", "format": "uuid" },
-        "role": { "enum": ["CONDUCTEUR", "ADMINISTRATEUR"] },
+        "role": { "enum": ["CONDUCTEUR", "ADMINISTRATEUR", "SUPER_ADMINISTRATEUR"] },
         "ipAddress": { "type": ["string", "null"] }
       }
     }

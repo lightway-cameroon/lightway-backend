@@ -1,10 +1,13 @@
 package cm.lightway.utilisateurs.user.infrastructure.api.controllers;
 
 import cm.lightway.utilisateurs.shared.infrastructure.web.RequestContext;
+import cm.lightway.utilisateurs.user.application.usecases.commands.assignrole.AssignRole;
+import cm.lightway.utilisateurs.user.application.usecases.commands.assignrole.AssignRoleInput;
 import cm.lightway.utilisateurs.user.application.usecases.commands.createuser.CreateUser;
 import cm.lightway.utilisateurs.user.application.usecases.commands.createuser.CreateUserInput;
 import cm.lightway.utilisateurs.user.application.usecases.commands.deleteuser.DeleteUser;
 import cm.lightway.utilisateurs.user.application.usecases.commands.deleteuser.DeleteUserInput;
+import cm.lightway.utilisateurs.user.infrastructure.api.requests.AssignRoleRequest;
 import cm.lightway.utilisateurs.user.infrastructure.api.requests.CreateUserRequest;
 import cm.lightway.utilisateurs.user.infrastructure.api.responses.UserResponse;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,10 +27,12 @@ public class InternalUserController {
 
     private final CreateUser createUser;
     private final DeleteUser deleteUser;
+    private final AssignRole assignRole;
 
-    public InternalUserController(CreateUser createUser, DeleteUser deleteUser) {
+    public InternalUserController(CreateUser createUser, DeleteUser deleteUser, AssignRole assignRole) {
         this.createUser = createUser;
         this.deleteUser = deleteUser;
+        this.assignRole = assignRole;
     }
 
     @PostMapping
@@ -58,5 +63,12 @@ public class InternalUserController {
                 RequestContext.clientIp(request)
         ));
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
+    @PatchMapping("/{id}/role")
+    @Transactional
+    public ResponseEntity<Void> promote(@PathVariable UUID id, @Valid @RequestBody AssignRoleRequest body) {
+        assignRole.execute(new AssignRoleInput(id, body.role()));
+        return ResponseEntity.noContent().build();
     }
 }

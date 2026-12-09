@@ -1,6 +1,9 @@
 package cm.lightway.utilisateurs.user.infrastructure.configuration;
 
 import cm.lightway.utilisateurs.shared.application.DomainEventPublisher;
+import cm.lightway.utilisateurs.user.application.gateways.AdministratorCredentialGateway;
+import cm.lightway.utilisateurs.user.application.usecases.commands.assignrole.AssignRole;
+import cm.lightway.utilisateurs.user.application.usecases.commands.createadministrator.CreateAdministrator;
 import cm.lightway.utilisateurs.user.application.usecases.commands.createuser.CreateUser;
 import cm.lightway.utilisateurs.user.application.usecases.commands.deleteuser.DeleteUser;
 import cm.lightway.utilisateurs.user.application.usecases.commands.reactivateuser.ReactivateUser;
@@ -56,5 +59,20 @@ public class UserModuleConfiguration {
     @Bean
     ListUsers listUsers(UserRepository users) {
         return new ListUsers(users);
+    }
+
+    @Bean
+    CreateAdministrator createAdministrator(
+            UserRepository users,
+            CreateUser createUser,
+            DeleteUser deleteUser,
+            AdministratorCredentialGateway credentials
+    ) {
+        return new CreateAdministrator(users, createUser, deleteUser, credentials);
+    }
+
+    @Bean
+    AssignRole assignRole(UserRepository users, Clock clock) {
+        return new AssignRole(users, clock);
     }
 }

@@ -73,6 +73,12 @@ public class UserRepositoryImpl implements UserRepository {
                         '\\'
                 ));
             }
+            if (criteria.excludeUserId() != null) {
+                predicates.add(builder.notEqual(root.get("id"), criteria.excludeUserId()));
+            }
+            if (criteria.excludedRole() != null) {
+                predicates.add(builder.notEqual(root.get("role"), criteria.excludedRole()));
+            }
             return builder.and(predicates.toArray(Predicate[]::new));
         };
     }

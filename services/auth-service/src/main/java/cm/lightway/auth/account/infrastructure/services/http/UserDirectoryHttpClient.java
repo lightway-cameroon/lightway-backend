@@ -145,7 +145,30 @@ public class UserDirectoryHttpClient implements UserDirectory {
         }
     }
 
+    @Override
+    public void assignRole(UUID userId, Role role, String correlationId) {
+        try {
+            RestClient.RequestBodySpec spec = restClient.patch()
+                    .uri("/internal/users/{id}/role", userId)
+                    .header(INTERNAL_TOKEN_HEADER, internalToken);
+            if (correlationId != null && !correlationId.isBlank()) {
+                spec = spec.header(CorrelationIdFilter.HEADER, correlationId);
+            }
+            spec.body(new AssignRolePayload(role)).retrieve().toBodilessEntity();
+        } catch (RestClientResponseException exception) {
+            if (exception.getStatusCode().is4xxClientError()) {
+                throw new DomainValidationException("Promotion de rôle refusée par le service Utilisateurs");
+            }
+            throw new UserDirectoryUnavailableException("Le service Utilisateurs est momentanément indisponible");
+        } catch (RestClientException exception) {
+            throw new UserDirectoryUnavailableException("Le service Utilisateurs est momentanément indisponible");
+        }
+    }
+
     private record CreateUserPayload(String email, String name, String phone, Role role) {
+    }
+
+    private record AssignRolePayload(Role role) {
     }
 
     private record InternalUserResponse(UUID id, String email, String name, String phone, String role, String status) {
