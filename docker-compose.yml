@@ -1,0 +1,195 @@
+# Demarrage: docker compose up --build
+# Arret:      docker compose down
+# Reset data: docker compose down -v
+
+services:
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    container_name: lightway-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBIT_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD:-guest}
+    ports:
+      - "127.0.0.1:${RABBIT_AMQP_PORT:-5672}:5672"
+      - "127.0.0.1:${RABBIT_UI_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  postgres-auth:
+    image: postgres:16-alpine
+    container_name: lightway-postgres-auth
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: auths
+      POSTGRES_USER: ${AUTH_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD:-postgres}
+    ports:
+      - "127.0.0.1:${AUTH_DB_PORT:-5433}:5432"
+    volumes:
+      - postgres-auth-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${AUTH_DB_USER:-postgres} -d auths"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  postgres-users:
+    image: postgres:16-alpine
+    container_name: lightway-postgres-users
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: utilisateurs
+      POSTGRES_USER: ${USERS_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${USERS_DB_PASSWORD:-postgres}
+    ports:
+      - "127.0.0.1:${USERS_DB_PORT:-5434}:5432"
+    volumes:
+      - postgres-users-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${USERS_DB_USER:-postgres} -d utilisateurs"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  discovery-service:
+    build:
+      context: ./services/discovery-service
+      dockerfile: Dockerfile
+    container_name: lightway-discovery
+    restart: unless-stopped
+    environment:
+      SPRING_APPLICATION_NAME: discovery-service
+      SERVER_PORT: 8761
+    ports:
+      - "127.0.0.1:${DISCOVERY_PORT:-8761}:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8761/actuator/health | grep -q UP || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  auth-service:
+    build:
+      context: ./services/auth-service
+      dockerfile: Dockerfile
+    container_name: lightway-auth
+    restart: unless-stopped
+    depends_on:
+      postgres-auth:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+    environment:
+      SPRING_APP_PORT: 8081
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-auth:5432/auths
+      SPRING_DATASOURCE_USERNAME: ${AUTH_DB_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${AUTH_DB_PASSWORD:-postgres}
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: ${RABBIT_USER:-guest}
+      SPRING_RABBITMQ_PASSWORD: ${RABBIT_PASSWORD:-guest}
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      APP_INTERNAL_TOKEN: ${APP_INTERNAL_TOKEN:-dev-internal-token}
+      APP_USERS_BASE_URL: http://utilisateurs-service:8082
+      APP_JWT_ISSUER: ${JWT_ISSUER:-lightway-auth}
+      APP_JWT_AUDIENCE: ${JWT_AUDIENCE:-lightway-api}
+      APP_JWT_REQUIRE_EXPLICIT_KEY: "false"
+      APP_API_DOCS_ENABLED: ${APP_API_DOCS_ENABLED:-true}
+    ports:
+      - "127.0.0.1:${AUTH_PORT:-8081}:8081"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8081/actuator/health | grep -q UP || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  utilisateurs-service:
+    build:
+      context: ./services/utilisateurs-service
+      dockerfile: Dockerfile
+    container_name: lightway-utilisateurs
+    restart: unless-stopped
+    depends_on:
+      postgres-users:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+    environment:
+      SPRING_APP_PORT: 8082
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-users:5432/utilisateurs
+      SPRING_DATASOURCE_USERNAME: ${USERS_DB_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${USERS_DB_PASSWORD:-postgres}
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: ${RABBIT_USER:-guest}
+      SPRING_RABBITMQ_PASSWORD: ${RABBIT_PASSWORD:-guest}
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      APP_INTERNAL_TOKEN: ${APP_INTERNAL_TOKEN:-dev-internal-token}
+      APP_JWKS_URL: http://auth-service:8081/.well-known/jwks.json
+      APP_API_DOCS_ENABLED: ${APP_API_DOCS_ENABLED:-true}
+    ports:
+      - "127.0.0.1:${USERS_PORT:-8082}:8082"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8082/actuator/health | grep -q UP || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  gateway:
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    container_name: lightway-gateway
+    restart: unless-stopped
+    depends_on:
+      discovery-service:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+      utilisateurs-service:
+        condition: service_healthy
+    environment:
+      PORT: 4000
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
+      AUTH_URL: http://auth-service
+      USERS_URL: http://utilisateurs-service
+      JWKS_URL: http://auth-service/.well-known/jwks.json
+      JWT_ISSUER: ${JWT_ISSUER:-lightway-auth}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-lightway-api}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      GRAPHIQL_ENABLED: ${GRAPHIQL_ENABLED:-true}
+      GRAPHQL_INTROSPECTION: ${GRAPHQL_INTROSPECTION:-true}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-4000}:4000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4000/actuator/health/liveness || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+volumes:
+  rabbitmq-data:
+  postgres-auth-data:
+  postgres-users-data:
