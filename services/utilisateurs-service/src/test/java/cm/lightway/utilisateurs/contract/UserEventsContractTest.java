@@ -18,7 +18,7 @@ class UserEventsContractTest {
     @Test
     void userCreated() {
         check(new UserEvents.UserCreated(UUID.randomUUID(), Instant.now(), "corr-1", "10.0.0.1",
-                ID, "a@b.cm", "CONDUCTEUR", "ACTIF"));
+                ID, "a@b.cm", "Ada Nguetsa", "CONDUCTEUR", "ACTIF"));
     }
 
     @Test
