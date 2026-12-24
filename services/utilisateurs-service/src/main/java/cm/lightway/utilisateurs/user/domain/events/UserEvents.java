@@ -19,6 +19,7 @@ public final class UserEvents {
 
         private final UUID userId;
         private final String email;
+        private final String name;
         private final String role;
         private final String status;
 
@@ -32,9 +33,24 @@ public final class UserEvents {
                 String role,
                 String status
         ) {
+            this(eventId, occurredAt, correlationId, ipAddress, userId, email, null, role, status);
+        }
+
+        public UserCreated(
+                UUID eventId,
+                Instant occurredAt,
+                String correlationId,
+                String ipAddress,
+                UUID userId,
+                String email,
+                String name,
+                String role,
+                String status
+        ) {
             super(eventId, TYPE, 1, occurredAt, correlationId, ipAddress);
             this.userId = userId;
             this.email = email;
+            this.name = name;
             this.role = role;
             this.status = status;
         }
@@ -45,6 +61,10 @@ public final class UserEvents {
 
         public String email() {
             return email;
+        }
+
+        public String name() {
+            return name;
         }
 
         public String role() {
@@ -60,6 +80,9 @@ public final class UserEvents {
             Map<String, Object> data = new LinkedHashMap<>();
             data.put("userId", userId.toString());
             data.put("email", email);
+            if (name != null && !name.isBlank()) {
+                data.put("name", name);
+            }
             data.put("role", role);
             data.put("status", status);
             return data;

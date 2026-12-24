@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        module: [gateway, services/auth-service, services/utilisateurs-service, services/discovery-service]
+        module: [gateway, services/auth-service, services/utilisateurs-service, services/discovery-service, services/notification-service]
     defaults:
       run:
         working-directory: ${{ matrix.module }}
