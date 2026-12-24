@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +22,7 @@ public class AdminBootstrapRunner implements ApplicationRunner {
     private final CredentialRepository credentials;
     private final Register register;
     private final AuthProperties properties;
+    private volatile boolean bootstrapCompleted;
 
     public AdminBootstrapRunner(
             CredentialRepository credentials,
@@ -35,13 +37,28 @@ public class AdminBootstrapRunner implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        attemptBootstrap();
+    }
+
+    @Scheduled(initialDelay = 30_000L, fixedDelay = 30_000L)
+    @Transactional
+    public void retryBootstrap() {
+        attemptBootstrap();
+    }
+
+    private synchronized void attemptBootstrap() {
+        if (bootstrapCompleted) {
+            return;
+        }
         BootstrapProperties bootstrap = properties.bootstrap();
         if (bootstrap == null
                 || isBlank(bootstrap.adminEmail())
                 || isBlank(bootstrap.adminPassword())) {
+            bootstrapCompleted = true;
             return;
         }
         if (credentials.existsByRole(Role.ADMINISTRATEUR)) {
+            bootstrapCompleted = true;
             return;
         }
         String adminName = isBlank(bootstrap.adminName()) ? "Administrateur LightWay" : bootstrap.adminName().trim();
@@ -55,6 +72,7 @@ public class AdminBootstrapRunner implements ApplicationRunner {
                     "bootstrap-admin",
                     null
             ));
+            bootstrapCompleted = true;
             log.info("Premier compte administrateur amorcé");
         } catch (RuntimeException exception) {
             log.warn("Amorçage du premier administrateur différé : {}", exception.getMessage());
