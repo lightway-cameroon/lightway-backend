@@ -1,0 +1,21 @@
+Bonjour {{name}},
+
+Bienvenue sur LightWay Cameroon !
+Votre compte ({{email}}) a bien été créé avec le rôle {{role}}.
+
+Vous pouvez dès maintenant profiter de la navigation assistée et de la prévention routière.
+
+À bientôt sur la route,
+L'équipe LightWay Cameroon
+
+---
+
+Hello {{name}},
+
+Welcome to LightWay Cameroon!
+Your account ({{email}}) has been created with the role {{role}}.
+
+You can now enjoy assisted navigation and road safety alerts.
+
+Safe travels,
+The LightWay Cameroon Team

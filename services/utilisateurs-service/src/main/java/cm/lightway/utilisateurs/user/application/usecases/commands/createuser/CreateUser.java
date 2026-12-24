@@ -50,6 +50,7 @@ public final class CreateUser {
                 input.ipAddress(),
                 user.id(),
                 user.email().value(),
+                user.name().value(),
                 user.role().name(),
                 user.status().name()
         ));

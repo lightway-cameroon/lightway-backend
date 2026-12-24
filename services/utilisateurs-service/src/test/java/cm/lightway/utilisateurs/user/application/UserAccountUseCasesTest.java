@@ -69,7 +69,10 @@ class UserAccountUseCasesTest {
         assertEquals("ACTIF", output.user().status());
         assertEquals(1, events.events().size());
         assertTrue(events.events().getFirst() instanceof UserCreated);
-        assertEquals("user.created", events.events().getFirst().type());
+        UserCreated createdEvent = (UserCreated) events.events().getFirst();
+        assertEquals("user.created", createdEvent.type());
+        assertEquals("Ada Nguetsa", createdEvent.name());
+        assertEquals("Ada Nguetsa", createdEvent.integrationData().get("name"));
     }
 
     @Test
