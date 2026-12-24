@@ -70,10 +70,19 @@ public class SecurityConfig {
     CorsConfigurationSource corsConfigurationSource(GatewayProperties p) {
         CorsConfiguration cfg = new CorsConfiguration();
         cfg.setAllowedOrigins(p.corsOrigins());
-        cfg.setAllowedMethods(List.of(HttpMethod.GET.name(), HttpMethod.POST.name(), HttpMethod.OPTIONS.name()));
+        cfg.setAllowedMethods(List.of(
+            HttpMethod.GET.name(),
+            HttpMethod.POST.name(),
+            HttpMethod.PUT.name(),
+            HttpMethod.PATCH.name(),
+            HttpMethod.DELETE.name(),
+            HttpMethod.OPTIONS.name()
+        ));
         cfg.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Correlation-Id"));
         cfg.setExposedHeaders(List.of("X-Correlation-Id"));
+        cfg.setAllowCredentials(true); // ✅ Ajouté pour éviter les blocages de sécurité
         cfg.setMaxAge(600L);
+
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", cfg);
         return source;

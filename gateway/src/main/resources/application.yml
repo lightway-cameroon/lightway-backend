@@ -48,6 +48,7 @@ lightway:
   jwt-issuer: ${JWT_ISSUER:lightway-auth}
   jwt-audience: ${JWT_AUDIENCE:lightway-api}
   timeout-ms: ${REQUEST_TIMEOUT_MS:3000}
-  cors-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:5173}
+  # ✅ Ajout de http://localhost:4200 pour Angular
+  cors-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:5173,http://localhost:4200}
   max-query-depth: ${MAX_QUERY_DEPTH:8}
   max-query-complexity: ${MAX_QUERY_COMPLEXITY:200}
