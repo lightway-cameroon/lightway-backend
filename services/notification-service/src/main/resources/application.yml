@@ -8,6 +8,8 @@ server:
 spring:
   application:
     name: notification-service
+  config:
+    import: optional:file:.env[.properties]
   rabbitmq:
     host: ${SPRING_RABBITMQ_HOST:localhost}
     port: ${SPRING_RABBITMQ_PORT:5672}
@@ -41,7 +43,7 @@ eureka:
 management:
   health:
     mail:
-      enabled: ${app.mail.enabled:false}
+      enabled: ${app.mail.enabled:true}
   endpoints:
     web:
       exposure:
