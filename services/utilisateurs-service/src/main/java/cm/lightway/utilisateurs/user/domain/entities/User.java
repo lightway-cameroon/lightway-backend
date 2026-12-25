@@ -23,6 +23,8 @@ public final class User {
     private final Role role;
     private AccountStatus status;
     private String suspensionReason;
+    private String photoContentType;
+    private Instant photoUpdatedAt;
     private final Instant createdAt;
     private Instant updatedAt;
     private Instant deletedAt;
@@ -35,6 +37,8 @@ public final class User {
             Role role,
             AccountStatus status,
             String suspensionReason,
+            String photoContentType,
+            Instant photoUpdatedAt,
             Instant createdAt,
             Instant updatedAt,
             Instant deletedAt
@@ -46,6 +50,8 @@ public final class User {
         this.role = role;
         this.status = status;
         this.suspensionReason = suspensionReason;
+        this.photoContentType = photoContentType;
+        this.photoUpdatedAt = photoUpdatedAt;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.deletedAt = deletedAt;
@@ -62,7 +68,7 @@ public final class User {
         if (role == null) {
             throw new DomainValidationException("Le rôle est obligatoire");
         }
-        return new User(id, email, name, phone, role, AccountStatus.ACTIF, null, now, now, null);
+        return new User(id, email, name, phone, role, AccountStatus.ACTIF, null, null, null, now, now, null);
     }
 
     public static User restore(
@@ -73,11 +79,16 @@ public final class User {
             Role role,
             AccountStatus status,
             String suspensionReason,
+            String photoContentType,
+            Instant photoUpdatedAt,
             Instant createdAt,
             Instant updatedAt,
             Instant deletedAt
     ) {
-        return new User(id, email, name, phone, role, status, suspensionReason, createdAt, updatedAt, deletedAt);
+        return new User(
+                id, email, name, phone, role, status, suspensionReason,
+                photoContentType, photoUpdatedAt, createdAt, updatedAt, deletedAt
+        );
     }
 
     public boolean changeProfile(PersonName newName, PhoneNumber newPhone, Instant now) {
@@ -92,6 +103,31 @@ public final class User {
         }
         this.name = newName;
         this.phone = newPhone;
+        this.updatedAt = now;
+        return true;
+    }
+
+    public void replacePhoto(String contentType, Instant now) {
+        if (status != AccountStatus.ACTIF) {
+            throw new ForbiddenOperationException("La photo de profil n'est modifiable que pour un compte actif");
+        }
+        if (contentType == null || contentType.isBlank()) {
+            throw new DomainValidationException("Le type de la photo de profil est obligatoire");
+        }
+        this.photoContentType = contentType;
+        this.photoUpdatedAt = now;
+        this.updatedAt = now;
+    }
+
+    public boolean clearPhoto(Instant now) {
+        if (status != AccountStatus.ACTIF) {
+            throw new ForbiddenOperationException("La photo de profil n'est modifiable que pour un compte actif");
+        }
+        if (photoUpdatedAt == null) {
+            return false;
+        }
+        this.photoContentType = null;
+        this.photoUpdatedAt = null;
         this.updatedAt = now;
         return true;
     }
@@ -122,6 +158,8 @@ public final class User {
         this.name = ANONYMIZED_NAME;
         this.phone = null;
         this.suspensionReason = null;
+        this.photoContentType = null;
+        this.photoUpdatedAt = null;
         this.status = AccountStatus.SUPPRIME;
         this.deletedAt = now;
         this.updatedAt = now;
@@ -169,6 +207,18 @@ public final class User {
 
     public String suspensionReason() {
         return suspensionReason;
+    }
+
+    public String photoContentType() {
+        return photoContentType;
+    }
+
+    public Instant photoUpdatedAt() {
+        return photoUpdatedAt;
+    }
+
+    public boolean hasPhoto() {
+        return photoUpdatedAt != null;
     }
 
     public Instant createdAt() {
