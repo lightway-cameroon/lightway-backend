@@ -41,6 +41,8 @@ public class SecurityConfig {
                         .requestMatchers("/admin/**").hasRole("ADMINISTRATEUR")
                         .requestMatchers(HttpMethod.GET, "/users/me").authenticated()
                         .requestMatchers(HttpMethod.PATCH, "/users/me").authenticated()
+                        .requestMatchers("/users/me/photo").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/users/*/photo").authenticated()
                         .requestMatchers("/users/me/consents", "/users/me/consents/**").hasRole("CONDUCTEUR")
                         .anyRequest().denyAll()
                 )

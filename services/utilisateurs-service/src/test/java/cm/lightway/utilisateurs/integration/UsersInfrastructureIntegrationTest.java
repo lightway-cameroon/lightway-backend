@@ -25,7 +25,7 @@ class UsersInfrastructureIntegrationTest extends IntegrationTestBase {
         assertEquals(0, failed);
         List<String> tables = jdbc.queryForList(
                 "select table_name from information_schema.tables where table_schema = 'public'", String.class);
-        for (String table : List.of("users", "consent_subjects", "consents", "audit_logs", "processed_events")) {
+        for (String table : List.of("users", "user_profile_photos", "consent_subjects", "consents", "audit_logs", "processed_events")) {
             assertTrue(tables.contains(table), "table absente : " + table);
         }
     }

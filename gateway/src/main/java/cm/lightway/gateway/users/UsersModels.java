@@ -13,6 +13,7 @@ public final class UsersModels {
         String role,
         String status,
         String suspensionReason,
+        String photoUrl,
         String createdAt,
         String updatedAt,
         String deletedAt) {}

@@ -17,6 +17,8 @@ type User {
   role: Role!
   status: AccountStatus!
   suspensionReason: String
+  "Chemin de la photo de profil, absent s'il n'y en a pas"
+  photoUrl: String
   createdAt: String!
   "Absent dans les listes"
   updatedAt: String

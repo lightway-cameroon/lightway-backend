@@ -19,6 +19,8 @@ public class UserPersistenceMapper {
                 model.getRole(),
                 model.getStatus(),
                 model.getSuspensionReason(),
+                model.getPhotoContentType(),
+                model.getPhotoUpdatedAt(),
                 model.getCreatedAt(),
                 model.getUpdatedAt(),
                 model.getDeletedAt()
@@ -34,6 +36,8 @@ public class UserPersistenceMapper {
         model.setRole(user.role());
         model.setStatus(user.status());
         model.setSuspensionReason(user.suspensionReason());
+        model.setPhotoContentType(user.photoContentType());
+        model.setPhotoUpdatedAt(user.photoUpdatedAt());
         model.setCreatedAt(user.createdAt());
         model.setUpdatedAt(user.updatedAt());
         model.setDeletedAt(user.deletedAt());

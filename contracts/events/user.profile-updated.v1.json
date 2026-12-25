@@ -20,7 +20,7 @@
         "userId": { "type": "string", "format": "uuid" },
         "fields": {
           "type": "array",
-          "items": { "enum": ["name", "phone"] }
+          "items": { "enum": ["name", "phone", "photo"] }
         }
       }
     }
