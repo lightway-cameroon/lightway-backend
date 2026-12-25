@@ -16,6 +16,9 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.net.URI;
 import java.util.List;
@@ -51,10 +54,17 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({
             ConstraintViolationException.class,
             HttpMessageNotReadableException.class,
-            MethodArgumentTypeMismatchException.class
+            MethodArgumentTypeMismatchException.class,
+            MissingServletRequestPartException.class,
+            MultipartException.class
     })
     ProblemDetail onBadRequest(Exception exception, HttpServletRequest request) {
         return problem(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Données invalides", "La requête est invalide", request, null);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    ProblemDetail onPhotoTooLarge(MaxUploadSizeExceededException exception, HttpServletRequest request) {
+        return problem(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Données invalides", "La photo de profil dépasse 2 Mo", request, null);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
@@ -99,7 +109,7 @@ public class GlobalExceptionHandler {
 
     private static HttpStatus statusFor(String code) {
         return switch (code) {
-            case "USER_NOT_FOUND" -> HttpStatus.NOT_FOUND;
+            case "USER_NOT_FOUND", "PHOTO_NOT_FOUND" -> HttpStatus.NOT_FOUND;
             case "EMAIL_ALREADY_USED", "INVALID_STATUS_CHANGE" -> HttpStatus.CONFLICT;
             case "FORBIDDEN_OPERATION", "ACCOUNT_NOT_ACTIVE" -> HttpStatus.FORBIDDEN;
             default -> HttpStatus.BAD_REQUEST;
