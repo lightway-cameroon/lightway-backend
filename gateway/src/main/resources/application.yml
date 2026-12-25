@@ -6,6 +6,10 @@ server:
 spring:
   application:
     name: gateway
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 2MB
   graphql:
     path: /graphql
     graphiql:
