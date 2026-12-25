@@ -1,5 +1,6 @@
 package cm.lightway.utilisateurs.user.application;
 
+import cm.lightway.utilisateurs.support.InMemoryProfilePhotoRepository;
 import cm.lightway.utilisateurs.support.InMemoryUserRepository;
 import cm.lightway.utilisateurs.support.RecordingEventPublisher;
 import cm.lightway.utilisateurs.user.application.usecases.commands.createuser.CreateUser;
@@ -56,7 +57,7 @@ class UserAccountUseCasesTest {
         updateProfile = new UpdateProfile(users, events, clock);
         suspendUser = new SuspendUser(users, events, clock);
         reactivateUser = new ReactivateUser(users, events, clock);
-        deleteUser = new DeleteUser(users, events, clock);
+        deleteUser = new DeleteUser(users, new InMemoryProfilePhotoRepository(), events, clock);
     }
 
     @Test
