@@ -1,0 +1,43 @@
+package cm.lightway.navigation_service.roadnetwork.infrastructure.persistence.repositories.impl;
+
+import cm.lightway.navigation_service.roadnetwork.domain.entities.RoadSegment;
+import cm.lightway.navigation_service.roadnetwork.domain.repositories.RoadSegmentRepository;
+import cm.lightway.navigation_service.roadnetwork.infrastructure.persistence.entities.RoadSegmentModel;
+import cm.lightway.navigation_service.roadnetwork.infrastructure.persistence.repositories.RoadSegmentJpaRepository;
+import cm.lightway.navigation_service.shared.domain.GeoPoint;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@Repository
+public class RoadSegmentRepositoryImpl implements RoadSegmentRepository {
+
+    private final RoadSegmentJpaRepository jpaRepository;
+
+    public RoadSegmentRepositoryImpl(RoadSegmentJpaRepository jpaRepository) {
+        this.jpaRepository = jpaRepository;
+    }
+
+    @Override
+    public RoadSegment save(RoadSegment segment) {
+        return jpaRepository.save(new RoadSegmentModel(segment)).toDomain();
+    }
+
+    @Override
+    public Optional<RoadSegment> findById(UUID id) {
+        return jpaRepository.findById(id).map(RoadSegmentModel::toDomain);
+    }
+
+    @Override
+    public List<RoadSegment> findByZoneId(UUID zoneId) {
+        return jpaRepository.findAllByZoneId(zoneId).stream().map(RoadSegmentModel::toDomain).toList();
+    }
+
+    @Override
+    public Optional<RoadSegment> findNearestWithin25Meters(GeoPoint point) {
+        return jpaRepository.findNearestWithin25Meters(point.latitude(), point.longitude(), point.headingDeg())
+                .map(RoadSegmentModel::toDomain);
+    }
+}

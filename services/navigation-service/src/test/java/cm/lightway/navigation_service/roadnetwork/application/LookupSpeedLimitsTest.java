@@ -5,10 +5,11 @@ import cm.lightway.navigation_service.roadnetwork.application.usecases.queries.l
 import cm.lightway.navigation_service.roadnetwork.domain.exceptions.BatchTooLargeException;
 import cm.lightway.navigation_service.roadnetwork.domain.repositories.SpeedLimitResolver;
 import cm.lightway.navigation_service.shared.application.SpeedLimitLookup;
-import cm.lightway.navigation_service.roadnetwork.domain.enums.Coverage;
+import cm.lightway.navigation_service.shared.domain.enums.Coverage;
 import cm.lightway.navigation_service.shared.domain.GeoPoint;
-import cm.lightway.navigation_service.roadnetwork.domain.enums.LimitSource;
-import cm.lightway.navigation_service.roadnetwork.domain.enums.Reliability;
+import cm.lightway.navigation_service.shared.domain.enums.LimitSource;
+import cm.lightway.navigation_service.shared.domain.enums.Reliability;
+import cm.lightway.navigation_service.roadnetwork.domain.enums.RoadType;
 import cm.lightway.navigation_service.roadnetwork.domain.entities.SpeedLimit;
 import cm.lightway.navigation_service.roadnetwork.domain.entities.SpeedLimitBatch;
 import cm.lightway.navigation_service.shared.domain.exception.InvalidPointException;
@@ -29,7 +30,7 @@ class LookupSpeedLimitsTest {
     void setUp() {
         SpeedLimitResolver resolver = points -> new SpeedLimitBatch(
                 points.stream()
-                        .map(point -> new SpeedLimit(50, LimitSource.OSM, Reliability.MEDIUM, "s1", "primary"))
+                        .map(point -> new SpeedLimit(50, LimitSource.OSM, Reliability.MOYENNE, "s1", RoadType.PRIMAIRE.name()))
                         .toList(),
                 Coverage.COMPLETE
         );
@@ -60,5 +61,13 @@ class LookupSpeedLimitsTest {
     void rejectsInvalidPoint() {
         assertThrows(InvalidPointException.class, () -> GeoPoint.of(91, 11.5));
         assertThrows(InvalidPointException.class, () -> new GeoPoint(3.8, 11.5, 400.0));
+    }
+
+    @Test
+    void unknownLimitUsesLocalizedValues() {
+        SpeedLimit unknown = SpeedLimit.unknown();
+
+        assertEquals(LimitSource.INCONNUE, unknown.source());
+        assertEquals(Reliability.AUCUNE, unknown.reliability());
     }
 }
