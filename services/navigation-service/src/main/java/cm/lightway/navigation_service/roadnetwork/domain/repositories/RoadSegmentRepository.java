@@ -1,0 +1,19 @@
+package cm.lightway.navigation_service.roadnetwork.domain.repositories;
+
+import cm.lightway.navigation_service.roadnetwork.domain.entities.RoadSegment;
+import cm.lightway.navigation_service.shared.domain.GeoPoint;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+public interface RoadSegmentRepository {
+
+    RoadSegment save(RoadSegment segment);
+
+    Optional<RoadSegment> findById(UUID id);
+
+    List<RoadSegment> findByZoneId(UUID zoneId);
+
+    Optional<RoadSegment> findNearestWithin25Meters(GeoPoint point);
+}

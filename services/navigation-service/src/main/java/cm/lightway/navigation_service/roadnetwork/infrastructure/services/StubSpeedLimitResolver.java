@@ -1,10 +1,11 @@
 package cm.lightway.navigation_service.roadnetwork.infrastructure.services;
 
 import cm.lightway.navigation_service.roadnetwork.domain.repositories.SpeedLimitResolver;
-import cm.lightway.navigation_service.roadnetwork.domain.enums.Coverage;
+import cm.lightway.navigation_service.shared.domain.enums.Coverage;
 import cm.lightway.navigation_service.shared.domain.GeoPoint;
-import cm.lightway.navigation_service.roadnetwork.domain.enums.LimitSource;
-import cm.lightway.navigation_service.roadnetwork.domain.enums.Reliability;
+import cm.lightway.navigation_service.shared.domain.enums.LimitSource;
+import cm.lightway.navigation_service.shared.domain.enums.Reliability;
+import cm.lightway.navigation_service.roadnetwork.domain.enums.RoadType;
 import cm.lightway.navigation_service.roadnetwork.domain.entities.SpeedLimit;
 import cm.lightway.navigation_service.roadnetwork.domain.entities.SpeedLimitBatch;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,7 +26,7 @@ public class StubSpeedLimitResolver implements SpeedLimitResolver {
 
     @Override
     public SpeedLimitBatch resolve(List<GeoPoint> points) {
-        SpeedLimit limit = new SpeedLimit(limitKmh, LimitSource.OSM, Reliability.MEDIUM, "stub-segment", "unclassified");
+        SpeedLimit limit = new SpeedLimit(limitKmh, LimitSource.OSM, Reliability.MOYENNE, "stub-segment", RoadType.NON_CLASSEE.name());
         return new SpeedLimitBatch(points.stream().map(point -> limit).toList(), Coverage.COMPLETE);
     }
 }
