@@ -1,0 +1,72 @@
+package cm.lightway.navigation_service.roadnetwork.infrastructure.persistence.repositories;
+
+import cm.lightway.navigation_service.roadnetwork.infrastructure.persistence.entities.RoadSegmentModel;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+public interface RoadSegmentJpaRepository extends JpaRepository<RoadSegmentModel, UUID> {
+
+    List<RoadSegmentModel> findAllByZoneId(UUID zoneId);
+
+    @Query(value = """
+            WITH query_point AS (
+                SELECT ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326) AS geometry
+            ), candidates AS (
+                SELECT segment.*,
+                       ST_Distance(segment.geometry::geography, query_point.geometry::geography) AS distance_m,
+                       ST_LineLocatePoint(segment.geometry, query_point.geometry) AS line_fraction,
+                       ST_Length(segment.geometry::geography) AS length_m
+                FROM road_segment segment
+                CROSS JOIN query_point
+                WHERE segment.geometry && ST_Expand(
+                          query_point.geometry,
+                          25.0 / 111320.0,
+                          25.0 / (111320.0 * GREATEST(0.01, COS(RADIANS(:latitude))))
+                      )
+                  AND ST_DWithin(segment.geometry::geography, query_point.geometry::geography, 25)
+            ), directed_candidates AS (
+                SELECT candidates.*,
+                       ST_Azimuth(
+                           ST_LineInterpolatePoint(
+                               geometry,
+                               GREATEST(0.0, line_fraction - 2.0 / NULLIF(length_m, 0.0))
+                           )::geography,
+                           ST_LineInterpolatePoint(
+                               geometry,
+                               LEAST(1.0, line_fraction + 2.0 / NULLIF(length_m, 0.0))
+                           )::geography
+                       ) AS line_bearing
+                FROM candidates
+            )
+            SELECT *
+            FROM directed_candidates
+            WHERE CAST(:headingDeg AS double precision) IS NULL
+               OR (
+                    line_bearing IS NOT NULL
+                    AND (
+                        ABS(DEGREES(ATAN2(
+                            SIN(RADIANS(DEGREES(line_bearing) - CAST(:headingDeg AS double precision))),
+                            COS(RADIANS(DEGREES(line_bearing) - CAST(:headingDeg AS double precision)))
+                        ))) <= 45.0
+                        OR (
+                            one_way = false
+                            AND ABS(DEGREES(ATAN2(
+                                SIN(RADIANS(DEGREES(line_bearing) + 180.0 - CAST(:headingDeg AS double precision))),
+                                COS(RADIANS(DEGREES(line_bearing) + 180.0 - CAST(:headingDeg AS double precision)))
+                            ))) <= 45.0
+                        )
+                    )
+               )
+            ORDER BY distance_m
+            LIMIT 1
+            """, nativeQuery = true)
+    Optional<RoadSegmentModel> findNearestWithin25Meters(
+            @Param("latitude") double latitude,
+            @Param("longitude") double longitude,
+            @Param("headingDeg") Double headingDeg);
+}
