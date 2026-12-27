@@ -1,13 +1,13 @@
 server:
-  port: ${PORT:8083}
+  port: ${SPRING_APP_PORT:8083}
 
 spring:
   application:
     name: navigation-service
   datasource:
-    url: ${NAVIGATION_DB_URL:jdbc:postgresql://localhost:5435/navigation}
-    username: ${NAVIGATION_DB_USERNAME:navigation}
-    password: ${NAVIGATION_DB_PASSWORD:navigation}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5435/navigation}
+    username: ${SPRING_DATASOURCE_USERNAME:navigation}
+    password: ${SPRING_DATASOURCE_PASSWORD:navigation}
   jpa:
     hibernate:
       ddl-auto: update
@@ -20,6 +20,6 @@ eureka:
     prefer-ip-address: ${EUREKA_INSTANCE_PREFER_IP_ADDRESS:false}
 
 navigation:
-  jwks-url: ${NAVIGATION_JWKS_URL:http://localhost:8081/.well-known/jwks.json}
+  jwks-url: ${APP_JWKS_URL:http://localhost:8081/.well-known/jwks.json}
   retention:
-    raw-point-days: ${NAVIGATION_RAW_POINT_RETENTION_DAYS:30}
+    raw-point-days: ${APP_NAVIGATION_RAW_POINT_RETENTION_DAYS:30}

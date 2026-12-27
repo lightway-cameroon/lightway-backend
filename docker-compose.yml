@@ -188,12 +188,12 @@ services:
       auth-service:
         condition: service_healthy
     environment:
-      PORT: 8083
-      NAVIGATION_DB_URL: jdbc:postgresql://postgres-navigation:5432/navigation
-      NAVIGATION_DB_USERNAME: ${NAVIGATION_DB_USER:-navigation}
-      NAVIGATION_DB_PASSWORD: ${NAVIGATION_DB_PASSWORD:-navigation}
-      NAVIGATION_JWKS_URL: http://auth-service:8081/.well-known/jwks.json
-      NAVIGATION_RAW_POINT_RETENTION_DAYS: ${NAVIGATION_RAW_POINT_RETENTION_DAYS:-30}
+      SPRING_APP_PORT: 8083
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-navigation:5432/navigation
+      SPRING_DATASOURCE_USERNAME: ${NAVIGATION_DB_USER:-navigation}
+      SPRING_DATASOURCE_PASSWORD: ${NAVIGATION_DB_PASSWORD:-navigation}
+      APP_JWKS_URL: http://auth-service:8081/.well-known/jwks.json
+      APP_NAVIGATION_RAW_POINT_RETENTION_DAYS: ${APP_NAVIGATION_RAW_POINT_RETENTION_DAYS:-30}
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
       EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
     ports:
