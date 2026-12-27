@@ -1,6 +1,7 @@
 enum Role { CONDUCTEUR ADMINISTRATEUR }
 enum AccountStatus { ACTIF SUSPENDU SUPPRIME }
 enum ConsentPurpose { LOCALISATION_ARRIERE_PLAN STATISTIQUES_ANONYMES PARTAGE_SCORE_ENTREPRISE }
+enum TripStatus { EN_COURS TERMINE ANNULE INTERROMPU }
 
 type AuthPayload {
   accessToken: String!
@@ -58,6 +59,78 @@ type AuditLogPage {
   totalPages: Int!
 }
 
+type Trip {
+  tripId: ID!
+  clientTripId: ID
+  status: TripStatus!
+  startedAt: String!
+  endedAt: String
+  pointCount: Int!
+  distanceM: Float!
+  durationS: Int!
+}
+
+type TripPage {
+  content: [Trip!]!
+  page: Int!
+  size: Int!
+  totalElements: Int!
+  totalPages: Int!
+}
+
+type TripFact {
+  type: String
+  startedAt: String
+  endedAt: String
+  latitude: Float
+  longitude: Float
+  magnitude: Float
+  details: String
+}
+
+type TripDetail {
+  trip: Trip!
+  facts: [TripFact!]!
+  averageScore: Float
+}
+
+type TripMeasurement {
+  name: String!
+  value: Float!
+}
+
+type TripPoint {
+  seq: Int!
+  recordedAt: String!
+  latitude: Float!
+  longitude: Float!
+  speedKmh: Float
+  accuracyM: Float
+  headingDeg: Float
+  extras: [TripMeasurement!]!
+}
+
+type TripPointBatchResult {
+  accepted: Int!
+  duplicates: Int!
+  rejected: Int!
+}
+
+type EndTripResult {
+  status: TripStatus!
+}
+
+type SavedDestination {
+  destinationId: ID!
+  label: String!
+  name: String
+  address: String
+  placeType: String
+  latitude: Float!
+  longitude: Float!
+  addedAt: String!
+}
+
 "Le mot de passe fait 10 à 128 caractères. Le rôle est toujours CONDUCTEUR (les autres comptes sont créés par un administrateur)."
 input RegisterInput {
   email: String!
@@ -81,6 +154,31 @@ input UpdateProfileInput {
   name: String
   phone: String }
 
+input TripMeasurementInput {
+  name: String!
+  value: Float!
+}
+
+input TripPointInput {
+  seq: Int!
+  recordedAt: String!
+  latitude: Float!
+  longitude: Float!
+  speedKmh: Float
+  accuracyM: Float
+  headingDeg: Float
+  extras: [TripMeasurementInput!]
+}
+
+input SaveDestinationInput {
+  label: String!
+  name: String
+  address: String
+  placeType: String
+  latitude: Float!
+  longitude: Float!
+}
+
 type Query {
   "Profil de l'utilisateur connecté"
   me: User!
@@ -90,6 +188,18 @@ type Query {
   user(id: ID!): User!
   "from et to : dates ISO 8601 (ex. 2026-11-01T00:00:00Z)"
   auditLogs(page: Int = 0, size: Int = 20, action: String, targetType: String, from: String, to: String): AuditLogPage!
+  "Historique des trajets du conducteur connecté"
+  myTrips: [Trip!]!
+  "Détail d'un trajet appartenant au conducteur connecté"
+  trip(tripId: ID!): TripDetail!
+  "Positions brutes d'un trajet, triées par seq; maximum 1 000 par page"
+  myTripPoints(tripId: ID!, page: Int = 0, size: Int = 1000): [TripPoint!]!
+  "Destinations enregistrées du conducteur connecté"
+  mySavedDestinations: [SavedDestination!]!
+  "Administrateur : liste paginée des trajets, filtrable par conducteur et statut"
+  adminTrips(page: Int = 0, size: Int = 20, userId: ID, status: TripStatus): TripPage!
+  "Administrateur : détail d'un trajet"
+  adminTrip(tripId: ID!): TripDetail!
 }
 
 type Mutation {
@@ -112,4 +222,14 @@ type Mutation {
   reactivateUser(id: ID!): User!
   "Supprime (anonymise) le compte et renvoie son état final"
   deleteUser(id: ID!): User!
+
+  "Crée ou retrouve un trajet créé localement; startedAt est l'heure réelle UTC"
+  startTrip(clientTripId: ID!, startedAt: String!): Trip!
+  "Envoie un lot de 1 à 200 points; seq déjà reçu est compté comme doublon"
+  addTripPoints(tripId: ID!, points: [TripPointInput!]!): TripPointBatchResult!
+  "Clôture le trajet à endedAt, sans compter l'attente de synchronisation"
+  endTrip(tripId: ID!, endedAt: String!): EndTripResult!
+  cancelTrip(tripId: ID!): Trip!
+  saveDestination(input: SaveDestinationInput!): SavedDestination!
+  deleteSavedDestination(destinationId: ID!): Boolean!
 }

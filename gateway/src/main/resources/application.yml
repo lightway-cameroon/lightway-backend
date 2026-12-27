@@ -44,6 +44,7 @@ management:
 lightway:
   auth-url: ${AUTH_URL:http://auth-service}
   users-url: ${USERS_URL:http://utilisateurs-service}
+  navigation-url: ${NAVIGATION_URL:http://navigation-service}
   jwks-url: ${JWKS_URL:http://auth-service/.well-known/jwks.json}
   jwt-issuer: ${JWT_ISSUER:lightway-auth}
   jwt-audience: ${JWT_AUDIENCE:lightway-api}
