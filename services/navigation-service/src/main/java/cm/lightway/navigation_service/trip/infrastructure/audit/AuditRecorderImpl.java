@@ -1,8 +1,8 @@
-package cm.lightway.navigation_service.trip.application;
+package cm.lightway.navigation_service.trip.infrastructure.audit;
 
 import cm.lightway.navigation_service.shared.application.AuditRecorder;
-import cm.lightway.navigation_service.trip.domain.AuditLog;
-import cm.lightway.navigation_service.trip.domain.AuditLogRepository;
+import cm.lightway.navigation_service.trip.domain.entities.AuditLog;
+import cm.lightway.navigation_service.trip.domain.repositories.AuditLogRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
