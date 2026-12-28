@@ -13,6 +13,7 @@ public record UserResponse(
         String role,
         String status,
         String suspensionReason,
+        String photoUrl,
         Instant createdAt,
         Instant updatedAt,
         Instant deletedAt
@@ -27,6 +28,7 @@ public record UserResponse(
                 user.role(),
                 user.status(),
                 user.suspensionReason(),
+                user.photoUrl(),
                 user.createdAt(),
                 user.updatedAt(),
                 user.deletedAt()

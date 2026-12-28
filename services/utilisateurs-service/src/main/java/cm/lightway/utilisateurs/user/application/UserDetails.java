@@ -13,6 +13,7 @@ public record UserDetails(
         String role,
         String status,
         String suspensionReason,
+        String photoUrl,
         Instant createdAt,
         Instant updatedAt,
         Instant deletedAt
@@ -27,6 +28,7 @@ public record UserDetails(
                 user.role().name(),
                 user.status().name(),
                 user.suspensionReason(),
+                user.hasPhoto() ? "/users/" + user.id() + "/photo" : null,
                 user.createdAt(),
                 user.updatedAt(),
                 user.deletedAt()

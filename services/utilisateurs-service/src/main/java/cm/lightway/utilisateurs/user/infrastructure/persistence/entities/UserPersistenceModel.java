@@ -39,6 +39,12 @@ public class UserPersistenceModel {
     @Column(name = "suspension_reason", length = 500)
     private String suspensionReason;
 
+    @Column(name = "photo_content_type", length = 64)
+    private String photoContentType;
+
+    @Column(name = "photo_updated_at")
+    private Instant photoUpdatedAt;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -102,6 +108,22 @@ public class UserPersistenceModel {
 
     public void setSuspensionReason(String suspensionReason) {
         this.suspensionReason = suspensionReason;
+    }
+
+    public String getPhotoContentType() {
+        return photoContentType;
+    }
+
+    public void setPhotoContentType(String photoContentType) {
+        this.photoContentType = photoContentType;
+    }
+
+    public Instant getPhotoUpdatedAt() {
+        return photoUpdatedAt;
+    }
+
+    public void setPhotoUpdatedAt(Instant photoUpdatedAt) {
+        this.photoUpdatedAt = photoUpdatedAt;
     }
 
     public Instant getCreatedAt() {

@@ -7,6 +7,7 @@ import cm.lightway.utilisateurs.user.domain.entities.User;
 import cm.lightway.utilisateurs.user.domain.enums.AccountStatus;
 import cm.lightway.utilisateurs.user.domain.events.UserEvents.UserDeleted;
 import cm.lightway.utilisateurs.user.domain.exceptions.UserNotFoundException;
+import cm.lightway.utilisateurs.user.domain.repositories.ProfilePhotoRepository;
 import cm.lightway.utilisateurs.user.domain.repositories.UserRepository;
 
 import java.time.Clock;
@@ -19,11 +20,13 @@ public final class DeleteUser {
     public static final String CAUSE_COMPENSATION = "REGISTRATION_COMPENSATION";
 
     private final UserRepository users;
+    private final ProfilePhotoRepository photos;
     private final DomainEventPublisher events;
     private final Clock clock;
 
-    public DeleteUser(UserRepository users, DomainEventPublisher events, Clock clock) {
+    public DeleteUser(UserRepository users, ProfilePhotoRepository photos, DomainEventPublisher events, Clock clock) {
         this.users = users;
+        this.photos = photos;
         this.events = events;
         this.clock = clock;
     }
@@ -46,6 +49,7 @@ public final class DeleteUser {
         }
         Instant now = clock.instant();
         user.anonymize(actor == null ? null : actor.id(), input.compensation(), now);
+        photos.deleteByUserId(user.id());
         users.save(user);
         events.publish(new UserDeleted(
                 UUID.randomUUID(),

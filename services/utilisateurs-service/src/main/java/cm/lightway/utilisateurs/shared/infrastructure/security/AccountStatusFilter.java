@@ -51,7 +51,10 @@ public class AccountStatusFilter extends OncePerRequestFilter {
             problemWriter.write(response, HttpStatus.FORBIDDEN.value(), "ACCOUNT_NOT_ACTIVE", "Compte inactif", "Ce compte n'est plus actif");
             return;
         }
-        boolean selfRead = "GET".equals(request.getMethod()) && "/users/me".equals(path);
+        boolean selfRead = "GET".equals(request.getMethod())
+                && ("/users/me".equals(path)
+                || "/users/me/photo".equals(path)
+                || ("/users/" + userId + "/photo").equals(path));
         boolean readable = "ACTIF".equals(account.status()) || "SUSPENDU".equals(account.status());
         if (selfRead && readable) {
             filterChain.doFilter(request, response);

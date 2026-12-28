@@ -24,7 +24,7 @@ class UserEventsContractTest {
     @Test
     void userProfileUpdated() {
         check(new UserEvents.UserProfileUpdated(UUID.randomUUID(), Instant.now(), "corr-1", "10.0.0.1",
-                ID, ID, "CONDUCTEUR", List.of("name", "phone")));
+                ID, ID, "CONDUCTEUR", List.of("name", "phone", "photo")));
     }
 
     @Test
