@@ -1,44 +1,26 @@
 package cm.lightway.navigation_service.trip.domain.entities;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-
 import java.time.Instant;
 import java.util.UUID;
 
-@Entity
-@Table(name = "trip_saved_destination")
 public class SavedDestination {
-    @Id
-    @Column(name = "destination_id")
     private UUID id;
-
-    @Column(name = "user_id", nullable = false)
     private UUID userId;
-
-    @Column(nullable = false)
     private String label;
-
     private String name;
     private String address;
     private String placeType;
-
-    @Column(nullable = false)
     private double latitude;
-
-    @Column(nullable = false)
     private double longitude;
-
-    @Column(name = "added_at", nullable = false)
     private Instant addedAt;
-
-    protected SavedDestination() {
-    }
 
     public SavedDestination(UUID id, UUID userId, String label, String name, String address,
                             String placeType, double latitude, double longitude) {
+        this(id, userId, label, name, address, placeType, latitude, longitude, Instant.now());
+    }
+
+    public SavedDestination(UUID id, UUID userId, String label, String name, String address,
+                            String placeType, double latitude, double longitude, Instant addedAt) {
         this.id = id;
         this.userId = userId;
         this.label = label;
@@ -47,7 +29,7 @@ public class SavedDestination {
         this.placeType = placeType;
         this.latitude = latitude;
         this.longitude = longitude;
-        this.addedAt = Instant.now();
+        this.addedAt = addedAt;
     }
 
     public UUID getId() { return id; }
