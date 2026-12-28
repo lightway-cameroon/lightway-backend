@@ -1,4 +1,4 @@
-package cm.lightway.navigation_service.trip.domain;
+package cm.lightway.navigation_service.trip.domain.entities;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -1,9 +1,11 @@
-package cm.lightway.navigation_service.trip.infrastructure;
+package cm.lightway.navigation_service.trip.infrastructure.rest.controller;
 
 import cm.lightway.navigation_service.shared.infrastructure.CurrentUserAccessor;
-import cm.lightway.navigation_service.trip.application.TripService;
-import cm.lightway.navigation_service.trip.domain.TripRepository;
-import cm.lightway.navigation_service.trip.domain.TripPointRepository;
+import cm.lightway.navigation_service.trip.application.service.TripService;
+import cm.lightway.navigation_service.trip.domain.repositories.TripPointRepository;
+import cm.lightway.navigation_service.trip.domain.repositories.TripRepository;
+import cm.lightway.navigation_service.trip.infrastructure.rest.dto.TripRequests;
+import cm.lightway.navigation_service.trip.infrastructure.rest.dto.TripResponses;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

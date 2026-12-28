@@ -1,4 +1,4 @@
-package cm.lightway.navigation_service.trip.infrastructure;
+package cm.lightway.navigation_service.trip.infrastructure.rest.dto;
 
 import java.time.Instant;
 import java.util.Map;
