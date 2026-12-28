@@ -60,6 +60,25 @@ services:
       retries: 10
       start_period: 10s
 
+  postgres-navigation:
+    image: postgis/postgis:16-3.5-alpine
+    container_name: lightway-postgres-navigation
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: navigation
+      POSTGRES_USER: ${NAVIGATION_DB_USER:-navigation}
+      POSTGRES_PASSWORD: ${NAVIGATION_DB_PASSWORD:-navigation}
+    ports:
+      - "127.0.0.1:${NAVIGATION_DB_PORT:-5435}:5432"
+    volumes:
+      - postgres-navigation-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${NAVIGATION_DB_USER:-navigation} -d navigation"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
   discovery-service:
     build:
       context: ./services/discovery-service
@@ -155,6 +174,37 @@ services:
       retries: 10
       start_period: 60s
 
+  navigation-service:
+    build:
+      context: ./services/navigation-service
+      dockerfile: Dockerfile
+    container_name: lightway-navigation
+    restart: unless-stopped
+    depends_on:
+      postgres-navigation:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+    environment:
+      SPRING_APP_PORT: 8083
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-navigation:5432/navigation
+      SPRING_DATASOURCE_USERNAME: ${NAVIGATION_DB_USER:-navigation}
+      SPRING_DATASOURCE_PASSWORD: ${NAVIGATION_DB_PASSWORD:-navigation}
+      APP_JWKS_URL: http://auth-service:8081/.well-known/jwks.json
+      APP_NAVIGATION_RAW_POINT_RETENTION_DAYS: ${APP_NAVIGATION_RAW_POINT_RETENTION_DAYS:-30}
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+    ports:
+      - "127.0.0.1:${NAVIGATION_PORT:-8083}:8083"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8083/actuator/health | grep -q UP || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
   gateway:
     build:
       context: ./gateway
@@ -168,11 +218,14 @@ services:
         condition: service_healthy
       utilisateurs-service:
         condition: service_healthy
+      navigation-service:
+        condition: service_healthy
     environment:
       PORT: 4000
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
       AUTH_URL: http://auth-service
       USERS_URL: http://utilisateurs-service
+      NAVIGATION_URL: http://navigation-service
       JWKS_URL: http://auth-service/.well-known/jwks.json
       JWT_ISSUER: ${JWT_ISSUER:-lightway-auth}
       JWT_AUDIENCE: ${JWT_AUDIENCE:-lightway-api}
@@ -193,3 +246,4 @@ volumes:
   rabbitmq-data:
   postgres-auth-data:
   postgres-users-data:
+  postgres-navigation-data:

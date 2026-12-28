@@ -2,6 +2,7 @@ package cm.lightway.gateway;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
@@ -18,6 +19,10 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import cm.lightway.gateway.navigation.NavigationController;
 
 @SpringBootTest(properties = {
     "eureka.client.enabled=false",
@@ -37,6 +42,13 @@ class GatewayDiscoveryConfigTest {
     private RestClient usersRestClient;
 
     @Autowired
+    @Qualifier("navigationRestClient")
+    private RestClient navigationRestClient;
+
+    @Autowired
+    private NavigationController navigationController;
+
+    @Autowired
     @Qualifier("jwksRestTemplate")
     private RestTemplate jwksRestTemplate;
 
@@ -49,6 +61,7 @@ class GatewayDiscoveryConfigTest {
         String serviceUri = "http://127.0.0.1:" + STUB_SERVER.getAddress().getPort();
         registry.add("spring.cloud.discovery.client.simple.instances.auth-service[0].uri", () -> serviceUri);
         registry.add("spring.cloud.discovery.client.simple.instances.utilisateurs-service[0].uri", () -> serviceUri);
+        registry.add("spring.cloud.discovery.client.simple.instances.navigation-service[0].uri", () -> serviceUri);
     }
 
     @AfterAll
@@ -60,13 +73,27 @@ class GatewayDiscoveryConfigTest {
     void routesRequestsToDiscoveredServiceInstances() {
         assertNotNull(authRestClient);
         assertNotNull(usersRestClient);
+        assertNotNull(navigationRestClient);
         assertNotNull(jwksRestTemplate);
         assertNotNull(loadBalancedBuilder);
 
         assertEquals("/auth/probe", authRestClient.get().uri("/auth/probe").retrieve().body(String.class));
         assertEquals("/users/probe", usersRestClient.get().uri("/users/probe").retrieve().body(String.class));
+        assertEquals("/navigation/probe", navigationRestClient.get().uri("/navigation/probe").retrieve().body(String.class));
         assertEquals("/.well-known/jwks.json", jwksRestTemplate.getForObject(
             "http://auth-service/.well-known/jwks.json", String.class));
+    }
+
+    @Test
+    void driverRoleCannotCallAdministratorNavigationOperations() {
+        SecurityContextHolder.getContext().setAuthentication(
+            new TestingAuthenticationToken("driver", "n/a", "ROLE_CONDUCTEUR"));
+        try {
+            assertThrows(AccessDeniedException.class,
+                () -> navigationController.adminTrips(0, 20, null, null));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
 
     private static HttpServer startStubServer() {

@@ -52,6 +52,11 @@ public class RestClientsConfig {
         return build(builder, p.usersUrl(), p.timeoutMs());
     }
 
+    @Bean
+    RestClient navigationRestClient(@LoadBalanced RestClient.Builder builder, GatewayProperties p) {
+        return build(builder, p.navigationUrl(), p.timeoutMs());
+    }
+
     private RestClient build(RestClient.Builder builder, String baseUrl, int timeoutMs) {
         return builder.clone()
             .baseUrl(baseUrl)

@@ -7,6 +7,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record GatewayProperties(
         String authUrl,
         String usersUrl,
+        String navigationUrl,
         String jwksUrl,
         String jwtIssuer,
         String jwtAudience,

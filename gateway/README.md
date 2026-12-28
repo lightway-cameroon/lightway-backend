@@ -10,9 +10,9 @@ mvn test
 docker build -t lightway-gateway .
 ```
 Java 21, Spring Boot 4.0.x, Spring Cloud 2025.1.x. La gateway s'enregistre dans Eureka et utilise le load balancer
-Spring Cloud pour résoudre `auth-service` et `utilisateurs-service` (ainsi que l'URL JWKS).
+Spring Cloud pour résoudre `auth-service`, `utilisateurs-service` et `navigation-service` (ainsi que l'URL JWKS).
 
-Configurer `EUREKA_SERVER_URL` vers le serveur Eureka. `AUTH_URL`, `USERS_URL` et `JWKS_URL` acceptent aussi des URL
+Configurer `EUREKA_SERVER_URL` vers le serveur Eureka. `AUTH_URL`, `USERS_URL`, `NAVIGATION_URL` et `JWKS_URL` acceptent aussi des URL
 directes pour le développement local ou les déploiements sans découverte.
 
 ## Structure
@@ -35,5 +35,9 @@ CONDUCTEUR ; `DELETE /admin/users/{id}` renvoie le compte. Erreurs : `code` mét
 JWKS sur `JWKS_URL`, claims `iss`, `aud`, `sub`, `role`. À ajuster dès que le service existe.
 Attention : `utilisateurs-service` ne vérifie ni `iss` ni `aud`, la gateway si : les jetons de l'Auth doivent les contenir.
 
+**Navigation** : les opérations conducteur (`myTrips`, `trip`, `myTripPoints`, destinations et cycle de synchronisation)
+requièrent `CONDUCTEUR`. `adminTrips` et `adminTrip` requièrent `ADMINISTRATEUR`. La gateway transmet le bearer token
+à `navigation-service`; les points sont acceptés par lots de 200 maximum, avec la séquence et les mesures optionnelles.
+
 ## Volontairement absent (à ajouter quand le besoin apparaît)
-Limitation de débit (login), disjoncteur/retry (Resilience4j), DataLoader, services Référentiel/Signalements/Alertes/Navigation.
+Limitation de débit (login), disjoncteur/retry (Resilience4j), DataLoader, services Référentiel/Signalements/Alertes.
