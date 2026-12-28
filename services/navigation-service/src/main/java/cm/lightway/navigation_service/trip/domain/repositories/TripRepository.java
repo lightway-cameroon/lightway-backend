@@ -1,5 +1,7 @@
-package cm.lightway.navigation_service.trip.domain;
+package cm.lightway.navigation_service.trip.domain.repositories;
 
+import cm.lightway.navigation_service.trip.domain.entities.Trip;
+import cm.lightway.navigation_service.trip.domain.enums.TripStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

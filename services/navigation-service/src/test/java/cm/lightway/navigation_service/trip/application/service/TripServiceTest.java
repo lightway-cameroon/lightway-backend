@@ -1,8 +1,9 @@
-package cm.lightway.navigation_service.trip.application;
+package cm.lightway.navigation_service.trip.application.service;
 
-import cm.lightway.navigation_service.trip.domain.Trip;
-import cm.lightway.navigation_service.trip.domain.TripPointRepository;
-import cm.lightway.navigation_service.trip.domain.TripRepository;
+import cm.lightway.navigation_service.trip.application.event.TripEnded;
+import cm.lightway.navigation_service.trip.domain.entities.Trip;
+import cm.lightway.navigation_service.trip.domain.repositories.TripPointRepository;
+import cm.lightway.navigation_service.trip.domain.repositories.TripRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;

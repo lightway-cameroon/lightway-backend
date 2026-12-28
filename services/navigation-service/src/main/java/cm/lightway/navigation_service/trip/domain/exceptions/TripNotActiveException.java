@@ -1,4 +1,4 @@
-package cm.lightway.navigation_service.trip.domain;
+package cm.lightway.navigation_service.trip.domain.exceptions;
 
 import cm.lightway.navigation_service.shared.domain.exception.DomainException;
 

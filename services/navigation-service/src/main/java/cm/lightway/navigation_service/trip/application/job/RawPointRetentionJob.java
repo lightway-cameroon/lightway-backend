@@ -1,6 +1,6 @@
-package cm.lightway.navigation_service.trip.application;
+package cm.lightway.navigation_service.trip.application.job;
 
-import cm.lightway.navigation_service.trip.domain.TripPointRepository;
+import cm.lightway.navigation_service.trip.domain.repositories.TripPointRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;

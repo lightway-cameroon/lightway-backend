@@ -1,10 +1,10 @@
-package cm.lightway.navigation_service.trip.application;
+package cm.lightway.navigation_service.trip.application.service;
 
 import cm.lightway.navigation_service.shared.domain.GeoPoint;
 import cm.lightway.navigation_service.shared.domain.exception.DomainException;
 import cm.lightway.navigation_service.shared.domain.exception.DomainValidationException;
-import cm.lightway.navigation_service.trip.domain.SavedDestination;
-import cm.lightway.navigation_service.trip.domain.SavedDestinationRepository;
+import cm.lightway.navigation_service.trip.domain.entities.SavedDestination;
+import cm.lightway.navigation_service.trip.domain.repositories.SavedDestinationRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

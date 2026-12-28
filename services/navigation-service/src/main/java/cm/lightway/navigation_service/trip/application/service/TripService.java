@@ -1,14 +1,15 @@
-package cm.lightway.navigation_service.trip.application;
+package cm.lightway.navigation_service.trip.application.service;
 
 import cm.lightway.navigation_service.shared.domain.GeoPoint;
 import cm.lightway.navigation_service.shared.domain.exception.InvalidPointException;
-import cm.lightway.navigation_service.trip.domain.Trip;
-import cm.lightway.navigation_service.trip.domain.TripNotActiveException;
-import cm.lightway.navigation_service.trip.domain.TripNotFoundException;
-import cm.lightway.navigation_service.trip.domain.TripPoint;
-import cm.lightway.navigation_service.trip.domain.TripPointRepository;
-import cm.lightway.navigation_service.trip.domain.TripRepository;
-import cm.lightway.navigation_service.trip.domain.TripStatus;
+import cm.lightway.navigation_service.trip.application.event.TripEnded;
+import cm.lightway.navigation_service.trip.domain.entities.Trip;
+import cm.lightway.navigation_service.trip.domain.entities.TripPoint;
+import cm.lightway.navigation_service.trip.domain.enums.TripStatus;
+import cm.lightway.navigation_service.trip.domain.exceptions.TripNotActiveException;
+import cm.lightway.navigation_service.trip.domain.exceptions.TripNotFoundException;
+import cm.lightway.navigation_service.trip.domain.repositories.TripPointRepository;
+import cm.lightway.navigation_service.trip.domain.repositories.TripRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

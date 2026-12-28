@@ -1,5 +1,6 @@
-package cm.lightway.navigation_service.trip.domain;
+package cm.lightway.navigation_service.trip.domain.entities;
 
+import cm.lightway.navigation_service.trip.domain.enums.TripStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

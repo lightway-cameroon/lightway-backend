@@ -1,9 +1,10 @@
-package cm.lightway.navigation_service.trip.infrastructure;
+package cm.lightway.navigation_service.trip.infrastructure.rest.controller;
 
-import cm.lightway.navigation_service.trip.domain.Trip;
-import cm.lightway.navigation_service.trip.domain.TripNotFoundException;
-import cm.lightway.navigation_service.trip.domain.TripRepository;
-import cm.lightway.navigation_service.trip.domain.TripStatus;
+import cm.lightway.navigation_service.trip.domain.entities.Trip;
+import cm.lightway.navigation_service.trip.domain.enums.TripStatus;
+import cm.lightway.navigation_service.trip.domain.exceptions.TripNotFoundException;
+import cm.lightway.navigation_service.trip.domain.repositories.TripRepository;
+import cm.lightway.navigation_service.trip.infrastructure.rest.dto.TripResponses;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;

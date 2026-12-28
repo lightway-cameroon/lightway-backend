@@ -1,8 +1,8 @@
-package cm.lightway.navigation_service.trip.infrastructure;
+package cm.lightway.navigation_service.trip.infrastructure.rest.dto;
 
-import cm.lightway.navigation_service.trip.domain.SavedDestination;
-import cm.lightway.navigation_service.trip.domain.Trip;
-import cm.lightway.navigation_service.trip.domain.TripPoint;
+import cm.lightway.navigation_service.trip.domain.entities.SavedDestination;
+import cm.lightway.navigation_service.trip.domain.entities.Trip;
+import cm.lightway.navigation_service.trip.domain.entities.TripPoint;
 
 import java.time.Instant;
 import java.util.List;
