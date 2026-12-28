@@ -21,5 +21,9 @@ eureka:
 
 navigation:
   jwks-url: ${APP_JWKS_URL:http://localhost:8081/.well-known/jwks.json}
+  speed-limit:
+    stub: false
+  zone:
+    validity-days: ${APP_NAVIGATION_ZONE_VALIDITY_DAYS:30}
   retention:
     raw-point-days: ${APP_NAVIGATION_RAW_POINT_RETENTION_DAYS:30}

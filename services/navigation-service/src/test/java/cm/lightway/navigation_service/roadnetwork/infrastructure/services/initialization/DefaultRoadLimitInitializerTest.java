@@ -1,9 +1,8 @@
-package cm.lightway.navigation_service.roadnetwork.infrastructure;
+package cm.lightway.navigation_service.roadnetwork.infrastructure.services.initialization;
 
 import cm.lightway.navigation_service.roadnetwork.domain.entities.RoadDefaultLimit;
 import cm.lightway.navigation_service.roadnetwork.domain.enums.RoadType;
 import cm.lightway.navigation_service.roadnetwork.domain.repositories.DefaultLimitRepository;
-import cm.lightway.navigation_service.roadnetwork.infrastructure.services.DefaultRoadLimitInitializer;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

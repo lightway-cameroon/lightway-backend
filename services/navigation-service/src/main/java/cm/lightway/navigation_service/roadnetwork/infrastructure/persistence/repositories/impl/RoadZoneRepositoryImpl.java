@@ -1,6 +1,7 @@
 package cm.lightway.navigation_service.roadnetwork.infrastructure.persistence.repositories.impl;
 
 import cm.lightway.navigation_service.roadnetwork.domain.entities.RoadZone;
+import cm.lightway.navigation_service.roadnetwork.domain.entities.ZoneKey;
 import cm.lightway.navigation_service.roadnetwork.domain.repositories.RoadZoneRepository;
 import cm.lightway.navigation_service.roadnetwork.infrastructure.persistence.entities.RoadZoneModel;
 import cm.lightway.navigation_service.roadnetwork.infrastructure.persistence.repositories.RoadZoneJpaRepository;
@@ -27,6 +28,12 @@ public class RoadZoneRepositoryImpl implements RoadZoneRepository {
     @Override
     public Optional<RoadZone> findById(UUID id) {
         return jpaRepository.findById(id).map(RoadZoneModel::toDomain);
+    }
+
+    @Override
+    public Optional<RoadZone> findByKey(ZoneKey key) {
+        return jpaRepository.findByLatIndexAndLonIndex(key.latIndex(), key.lonIndex())
+                .map(RoadZoneModel::toDomain);
     }
 
     @Override

@@ -6,7 +6,7 @@ import cm.lightway.navigation_service.roadnetwork.domain.exceptions.BatchTooLarg
 import cm.lightway.navigation_service.roadnetwork.domain.repositories.SpeedLimitResolver;
 import cm.lightway.navigation_service.shared.application.SpeedLimitLookup;
 import cm.lightway.navigation_service.shared.domain.enums.Coverage;
-import cm.lightway.navigation_service.shared.domain.GeoPoint;
+import cm.lightway.navigation_service.shared.domain.entities.GeoPoint;
 import cm.lightway.navigation_service.shared.domain.enums.LimitSource;
 import cm.lightway.navigation_service.shared.domain.enums.Reliability;
 import cm.lightway.navigation_service.roadnetwork.domain.enums.RoadType;

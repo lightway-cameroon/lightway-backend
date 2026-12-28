@@ -1,4 +1,4 @@
-package cm.lightway.navigation_service.shared.domain;
+package cm.lightway.navigation_service.shared.domain.entities;
 
 import cm.lightway.navigation_service.shared.domain.exception.InvalidPointException;
 
