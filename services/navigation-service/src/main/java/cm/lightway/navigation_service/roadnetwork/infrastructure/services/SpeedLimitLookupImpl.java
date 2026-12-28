@@ -5,7 +5,7 @@ import cm.lightway.navigation_service.roadnetwork.application.usecases.queries.l
 import cm.lightway.navigation_service.roadnetwork.domain.entities.SpeedLimit;
 import cm.lightway.navigation_service.roadnetwork.domain.entities.SpeedLimitBatch;
 import cm.lightway.navigation_service.shared.application.SpeedLimitLookup;
-import cm.lightway.navigation_service.shared.domain.GeoPoint;
+import cm.lightway.navigation_service.shared.domain.entities.GeoPoint;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

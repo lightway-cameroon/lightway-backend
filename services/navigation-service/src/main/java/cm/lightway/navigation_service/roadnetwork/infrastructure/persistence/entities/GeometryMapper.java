@@ -1,6 +1,6 @@
 package cm.lightway.navigation_service.roadnetwork.infrastructure.persistence.entities;
 
-import cm.lightway.navigation_service.shared.domain.GeoPoint;
+import cm.lightway.navigation_service.shared.domain.entities.GeoPoint;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.LineString;

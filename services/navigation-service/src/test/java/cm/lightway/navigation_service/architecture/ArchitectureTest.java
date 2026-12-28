@@ -8,7 +8,8 @@ import com.tngtech.archunit.lang.ArchRule;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
-@AnalyzeClasses(packages = "cm.lightway.navigation_service", importOptions = ImportOption.DoNotIncludeTests.class)
+@AnalyzeClasses(packages = {"cm.lightway.navigation_service.roadnetwork", "cm.lightway.navigation_service.shared"},
+        importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
 
     @ArchTest

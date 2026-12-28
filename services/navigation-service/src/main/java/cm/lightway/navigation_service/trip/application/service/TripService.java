@@ -1,6 +1,6 @@
 package cm.lightway.navigation_service.trip.application.service;
 
-import cm.lightway.navigation_service.shared.domain.GeoPoint;
+import cm.lightway.navigation_service.shared.domain.entities.GeoPoint;
 import cm.lightway.navigation_service.shared.domain.exception.InvalidPointException;
 import cm.lightway.navigation_service.trip.application.event.TripEnded;
 import cm.lightway.navigation_service.trip.domain.entities.Trip;

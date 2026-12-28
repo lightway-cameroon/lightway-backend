@@ -4,7 +4,7 @@ import cm.lightway.navigation_service.roadnetwork.domain.entities.RoadSegment;
 import cm.lightway.navigation_service.roadnetwork.domain.repositories.RoadSegmentRepository;
 import cm.lightway.navigation_service.roadnetwork.infrastructure.persistence.entities.RoadSegmentModel;
 import cm.lightway.navigation_service.roadnetwork.infrastructure.persistence.repositories.RoadSegmentJpaRepository;
-import cm.lightway.navigation_service.shared.domain.GeoPoint;
+import cm.lightway.navigation_service.shared.domain.entities.GeoPoint;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 

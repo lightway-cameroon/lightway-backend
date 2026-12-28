@@ -5,7 +5,7 @@ import cm.lightway.navigation_service.roadnetwork.domain.entities.ZoneKey;
 import cm.lightway.navigation_service.roadnetwork.domain.enums.RoadType;
 import cm.lightway.navigation_service.roadnetwork.domain.exceptions.ZoneRefreshFailedException;
 import cm.lightway.navigation_service.roadnetwork.domain.repositories.RoadDataSource;
-import cm.lightway.navigation_service.shared.domain.GeoPoint;
+import cm.lightway.navigation_service.shared.domain.entities.GeoPoint;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

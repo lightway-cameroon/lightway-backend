@@ -1,6 +1,6 @@
 package cm.lightway.navigation_service.roadnetwork.domain.entities;
 
-import cm.lightway.navigation_service.shared.domain.GeoPoint;
+import cm.lightway.navigation_service.shared.domain.entities.GeoPoint;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

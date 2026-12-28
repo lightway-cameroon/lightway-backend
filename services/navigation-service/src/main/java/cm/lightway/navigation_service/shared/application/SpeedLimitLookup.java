@@ -1,6 +1,6 @@
 package cm.lightway.navigation_service.shared.application;
 
-import cm.lightway.navigation_service.shared.domain.GeoPoint;
+import cm.lightway.navigation_service.shared.domain.entities.GeoPoint;
 import cm.lightway.navigation_service.shared.domain.enums.Coverage;
 import cm.lightway.navigation_service.shared.domain.enums.LimitSource;
 import cm.lightway.navigation_service.shared.domain.enums.Reliability;

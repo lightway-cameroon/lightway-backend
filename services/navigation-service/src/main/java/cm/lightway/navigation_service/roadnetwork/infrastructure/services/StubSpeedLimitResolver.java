@@ -2,7 +2,7 @@ package cm.lightway.navigation_service.roadnetwork.infrastructure.services;
 
 import cm.lightway.navigation_service.roadnetwork.domain.repositories.SpeedLimitResolver;
 import cm.lightway.navigation_service.shared.domain.enums.Coverage;
-import cm.lightway.navigation_service.shared.domain.GeoPoint;
+import cm.lightway.navigation_service.shared.domain.entities.GeoPoint;
 import cm.lightway.navigation_service.shared.domain.enums.LimitSource;
 import cm.lightway.navigation_service.shared.domain.enums.Reliability;
 import cm.lightway.navigation_service.roadnetwork.domain.enums.RoadType;

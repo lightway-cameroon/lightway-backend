@@ -1,6 +1,6 @@
 package cm.lightway.navigation_service.trip.application.service;
 
-import cm.lightway.navigation_service.shared.domain.GeoPoint;
+import cm.lightway.navigation_service.shared.domain.entities.GeoPoint;
 import cm.lightway.navigation_service.shared.domain.exception.DomainException;
 import cm.lightway.navigation_service.shared.domain.exception.DomainValidationException;
 import cm.lightway.navigation_service.trip.domain.entities.SavedDestination;
