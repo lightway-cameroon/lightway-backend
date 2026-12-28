@@ -11,9 +11,13 @@ public interface RoadSegmentRepository {
 
     RoadSegment save(RoadSegment segment);
 
+    List<RoadSegment> saveAll(List<RoadSegment> segments);
+
     Optional<RoadSegment> findById(UUID id);
 
     List<RoadSegment> findByZoneId(UUID zoneId);
+
+    void deleteByZoneId(UUID zoneId);
 
     Optional<RoadSegment> findNearestWithin25Meters(GeoPoint point);
 }

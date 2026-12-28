@@ -13,6 +13,8 @@ public interface RoadSegmentJpaRepository extends JpaRepository<RoadSegmentModel
 
     List<RoadSegmentModel> findAllByZoneId(UUID zoneId);
 
+    void deleteByZoneId(UUID zoneId);
+
     @Query(value = """
             WITH query_point AS (
                 SELECT ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326) AS geometry

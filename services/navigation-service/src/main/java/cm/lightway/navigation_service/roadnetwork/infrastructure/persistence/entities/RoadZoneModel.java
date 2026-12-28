@@ -9,17 +9,26 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import org.locationtech.jts.geom.Polygon;
 
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "road_zone", indexes = @Index(name = "idx_road_zone_status_expiry", columnList = "status, expires_at"))
+@Table(name = "road_zone",
+        uniqueConstraints = @UniqueConstraint(name = "uk_road_zone_cell", columnNames = {"lat_index", "lon_index"}),
+        indexes = @Index(name = "idx_road_zone_status_expiry", columnList = "status, expires_at"))
 public class RoadZoneModel {
 
     @Id
     private UUID id;
+
+    @Column(name = "lat_index", nullable = false)
+    private int latIndex;
+
+    @Column(name = "lon_index", nullable = false)
+    private int lonIndex;
 
     @Column(name = "area", nullable = false, columnDefinition = "geometry(Polygon,4326)")
     private Polygon area;
@@ -42,6 +51,8 @@ public class RoadZoneModel {
 
     public RoadZoneModel(RoadZone zone) {
         this.id = zone.id();
+        this.latIndex = zone.latIndex();
+        this.lonIndex = zone.lonIndex();
         this.area = GeometryMapper.toPolygon(zone.area());
         this.status = zone.status();
         this.fetchedAt = zone.fetchedAt();
@@ -50,10 +61,18 @@ public class RoadZoneModel {
     }
 
     public RoadZone toDomain() {
-        return new RoadZone(id, GeometryMapper.toGeoRings(area), status, fetchedAt, expiresAt, segmentCount);
+        return new RoadZone(id, latIndex, lonIndex, GeometryMapper.toGeoRings(area), status, fetchedAt, expiresAt, segmentCount);
     }
 
     public UUID getId() {
         return id;
+    }
+
+    public int getLatIndex() {
+        return latIndex;
+    }
+
+    public int getLonIndex() {
+        return lonIndex;
     }
 }
