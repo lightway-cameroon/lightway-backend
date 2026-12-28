@@ -1,6 +1,7 @@
 package cm.lightway.navigation_service.roadnetwork.infrastructure.api;
 
 import cm.lightway.navigation_service.roadnetwork.domain.exceptions.BatchTooLargeException;
+import cm.lightway.navigation_service.roadnetwork.infrastructure.api.controllers.SpeedLimitController;
 import cm.lightway.navigation_service.shared.application.SpeedLimitLookup;
 import cm.lightway.navigation_service.shared.domain.enums.Coverage;
 import cm.lightway.navigation_service.shared.domain.enums.LimitSource;

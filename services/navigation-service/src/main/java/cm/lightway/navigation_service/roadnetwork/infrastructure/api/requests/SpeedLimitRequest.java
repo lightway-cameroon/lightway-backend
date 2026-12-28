@@ -1,4 +1,4 @@
-package cm.lightway.navigation_service.roadnetwork.infrastructure.api;
+package cm.lightway.navigation_service.roadnetwork.infrastructure.api.requests;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;

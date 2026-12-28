@@ -1,4 +1,4 @@
-package cm.lightway.navigation_service.roadnetwork.infrastructure.api;
+package cm.lightway.navigation_service.roadnetwork.infrastructure.api.responses;
 
 import cm.lightway.navigation_service.shared.domain.enums.Coverage;
 import cm.lightway.navigation_service.shared.domain.enums.LimitSource;

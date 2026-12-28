@@ -1,5 +1,7 @@
-package cm.lightway.navigation_service.roadnetwork.infrastructure.api;
+package cm.lightway.navigation_service.roadnetwork.infrastructure.api.controllers;
 
+import cm.lightway.navigation_service.roadnetwork.infrastructure.api.requests.SpeedLimitRequest;
+import cm.lightway.navigation_service.roadnetwork.infrastructure.api.responses.SpeedLimitResponse;
 import cm.lightway.navigation_service.shared.application.SpeedLimitLookup;
 import cm.lightway.navigation_service.shared.domain.entities.GeoPoint;
 import jakarta.validation.Valid;
