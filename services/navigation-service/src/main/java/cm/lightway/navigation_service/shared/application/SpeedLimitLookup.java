@@ -1,6 +1,9 @@
 package cm.lightway.navigation_service.shared.application;
 
-import cm.lightway.navigation_service.shared.domain.GeoPoint;import cm.lightway.navigation_service.shared.domain.enums.Coverage;import cm.lightway.navigation_service.shared.domain.enums.Reliability;
+import cm.lightway.navigation_service.shared.domain.GeoPoint;
+import cm.lightway.navigation_service.shared.domain.enums.Coverage;
+import cm.lightway.navigation_service.shared.domain.enums.LimitSource;
+import cm.lightway.navigation_service.shared.domain.enums.Reliability;
 
 import java.util.List;
 
@@ -10,7 +13,7 @@ public interface SpeedLimitLookup {
 
     Result lookup(List<GeoPoint> points);
 
-    record Limit(Integer limitKmh, org.springframework.beans.factory.aot.AotServices.Source source, Reliability reliability, String segmentId, String roadType) {
+    record Limit(Integer limitKmh, LimitSource source, Reliability reliability, String segmentId, String roadType) {
     }
 
     record Result(List<Limit> limits, Coverage coverage) {

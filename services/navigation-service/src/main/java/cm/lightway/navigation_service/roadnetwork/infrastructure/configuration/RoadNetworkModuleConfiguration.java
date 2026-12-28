@@ -5,8 +5,15 @@ import cm.lightway.navigation_service.roadnetwork.domain.repositories.SpeedLimit
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.time.Clock;
+
 @Configuration
 public class RoadNetworkModuleConfiguration {
+
+    @Bean
+    Clock roadNetworkClock() {
+        return Clock.systemUTC();
+    }
 
     @Bean
     LookupSpeedLimits lookupSpeedLimits(SpeedLimitResolver resolver) {
