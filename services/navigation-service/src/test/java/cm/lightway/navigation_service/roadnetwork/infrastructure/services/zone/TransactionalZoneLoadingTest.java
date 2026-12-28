@@ -1,4 +1,4 @@
-package cm.lightway.navigation_service.roadnetwork.infrastructure.services;
+package cm.lightway.navigation_service.roadnetwork.infrastructure.services.zone;
 
 import cm.lightway.navigation_service.roadnetwork.application.usecases.commands.ensurezoneloaded.EnsureZoneLoadedInput;
 import cm.lightway.navigation_service.roadnetwork.application.usecases.commands.ensurezoneloaded.EnsureZoneLoadedOutput;

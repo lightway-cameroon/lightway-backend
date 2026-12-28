@@ -1,4 +1,4 @@
-package cm.lightway.navigation_service.roadnetwork.infrastructure.services;
+package cm.lightway.navigation_service.roadnetwork.infrastructure.services.overpass;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

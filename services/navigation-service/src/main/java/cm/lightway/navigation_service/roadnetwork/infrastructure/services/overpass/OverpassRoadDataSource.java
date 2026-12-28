@@ -1,4 +1,4 @@
-package cm.lightway.navigation_service.roadnetwork.infrastructure.services;
+package cm.lightway.navigation_service.roadnetwork.infrastructure.services.overpass;
 
 import cm.lightway.navigation_service.roadnetwork.domain.entities.RoadSegment;
 import cm.lightway.navigation_service.roadnetwork.domain.entities.ZoneKey;

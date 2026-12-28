@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:navigation;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    url: jdbc:h2:mem:navigation;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;NON_KEYWORDS=KEY,VALUE
     username: sa
     password:
   jpa:
@@ -8,6 +8,8 @@ spring:
       ddl-auto: create-drop
 
 navigation:
+  spatial-index:
+    enabled: false
   jwks-url: http://localhost:8081/.well-known/jwks.json
 
 eureka:

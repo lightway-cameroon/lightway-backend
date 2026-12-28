@@ -7,7 +7,7 @@ import cm.lightway.navigation_service.roadnetwork.domain.repositories.RoadDataSo
 import cm.lightway.navigation_service.roadnetwork.domain.repositories.RoadSegmentRepository;
 import cm.lightway.navigation_service.roadnetwork.domain.repositories.RoadZoneRepository;
 import cm.lightway.navigation_service.roadnetwork.domain.repositories.SpeedLimitResolver;
-import cm.lightway.navigation_service.roadnetwork.infrastructure.services.TransactionalZoneLoading;
+import cm.lightway.navigation_service.roadnetwork.infrastructure.services.zone.TransactionalZoneLoading;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
