@@ -8,6 +8,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.net.URI;
 import java.util.List;
@@ -32,10 +33,23 @@ public class GlobalExceptionHandler {
         return invalidRequest("Corps de requête invalide", request);
     }
 
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    ProblemDetail onUploadTooLarge(MaxUploadSizeExceededException exception, HttpServletRequest request) {
+        HttpStatus status = HttpStatus.PAYLOAD_TOO_LARGE;
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, "Le fichier dépasse la taille maximale autorisée");
+        problem.setTitle(status.getReasonPhrase());
+        problem.setType(URI.create("urn:lightway:error:IMPORT_FILE_TOO_LARGE"));
+        problem.setInstance(URI.create(request.getRequestURI()));
+        problem.setProperty("code", "IMPORT_FILE_TOO_LARGE");
+        return problem;
+    }
+
     @ExceptionHandler(DomainException.class)
     ProblemDetail onDomain(DomainException exception, HttpServletRequest request) {
         HttpStatus status = switch (exception.code()) {
-            case "TRIP_NOT_FOUND", "DESTINATION_NOT_FOUND" -> HttpStatus.NOT_FOUND;
+            case "TRIP_NOT_FOUND", "DESTINATION_NOT_FOUND", "SEGMENT_NOT_FOUND",
+                    "SPEED_LIMIT_OVERRIDE_NOT_FOUND" -> HttpStatus.NOT_FOUND;
+            case "IMPORT_FILE_TOO_LARGE" -> HttpStatus.PAYLOAD_TOO_LARGE;
             case "TRIP_NOT_ACTIVE", "DESTINATION_LIMIT_REACHED" -> HttpStatus.CONFLICT;
             case "BATCH_TOO_LARGE" -> HttpStatus.BAD_REQUEST;
             default -> HttpStatus.BAD_REQUEST;

@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -248,9 +249,26 @@ class RoadSpeedLimitResolverTest {
         }
 
         @Override
-        public List<RoadSpeedOverride> findActiveBySegmentId(UUID segmentId) {
+        public Optional<RoadSpeedOverride> findActiveBySegmentId(UUID segmentId) {
             activeLookupCount++;
-            return findBySegmentId(segmentId);
+            return findBySegmentId(segmentId).stream()
+                    .filter(RoadSpeedOverride::active)
+                    .max(Comparator.comparing(RoadSpeedOverride::createdAt,
+                            Comparator.nullsFirst(Comparator.naturalOrder())));
+        }
+
+        @Override
+        public List<RoadSpeedOverride> findAll(Boolean active, int page, int size) {
+            return overrides.stream()
+                    .filter(override -> active == null || override.active() == active)
+                    .skip((long) page * size)
+                    .limit(size)
+                    .toList();
+        }
+
+        @Override
+        public long count(Boolean active) {
+            return overrides.stream().filter(override -> active == null || override.active() == active).count();
         }
 
         private int activeLookupCount() {

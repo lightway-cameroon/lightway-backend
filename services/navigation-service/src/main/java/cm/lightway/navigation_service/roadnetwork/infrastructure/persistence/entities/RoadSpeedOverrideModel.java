@@ -26,7 +26,7 @@ public class RoadSpeedOverrideModel {
     @Column(name = "active", nullable = false)
     private boolean active;
 
-    @Column(name = "reason")
+    @Column(name = "reason", length = 500)
     private String reason;
 
     @Column(name = "created_by", nullable = false)
