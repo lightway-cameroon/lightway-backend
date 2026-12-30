@@ -1,6 +1,8 @@
 package cm.lightway.navigation_service.roadnetwork.infrastructure.persistence.repositories;
 
 import cm.lightway.navigation_service.roadnetwork.infrastructure.persistence.entities.RoadSegmentModel;
+import cm.lightway.navigation_service.roadnetwork.domain.enums.RoadType;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,6 +16,21 @@ public interface RoadSegmentJpaRepository extends JpaRepository<RoadSegmentModel
     List<RoadSegmentModel> findAllByZoneId(UUID zoneId);
 
     void deleteByZoneId(UUID zoneId);
+
+    @Query("select segment from RoadSegmentModel segment "
+            + "where segment.osmLimitKmh is null "
+            + "and (:roadType is null or segment.roadType = :roadType) "
+            + "and not exists (select override.id from RoadSpeedOverrideModel override "
+            + "where override.segmentId = segment.id and override.active = true) "
+            + "order by segment.roadType, segment.id")
+    List<RoadSegmentModel> findWithoutReliableLimit(@Param("roadType") RoadType roadType, Pageable pageable);
+
+    @Query("select count(segment) from RoadSegmentModel segment "
+            + "where segment.osmLimitKmh is null "
+            + "and (:roadType is null or segment.roadType = :roadType) "
+            + "and not exists (select override.id from RoadSpeedOverrideModel override "
+            + "where override.segmentId = segment.id and override.active = true)")
+    long countWithoutReliableLimit(@Param("roadType") RoadType roadType);
 
     @Query(value = """
             WITH query_point AS (

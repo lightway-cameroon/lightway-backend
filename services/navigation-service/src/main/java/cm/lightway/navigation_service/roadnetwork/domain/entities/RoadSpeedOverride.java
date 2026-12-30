@@ -15,8 +15,8 @@ public record RoadSpeedOverride(
         Instant createdAt) {
 
     public RoadSpeedOverride {
-        if (limitKmh == null || limitKmh <= 0) {
-            throw new InvalidRoadDataException("La limite de vitesse doit être supérieure à zéro");
+        if (limitKmh == null || limitKmh < 5 || limitKmh > 130) {
+            throw new InvalidRoadDataException("La limite de vitesse doit être comprise entre 5 et 130 km/h");
         }
     }
 }

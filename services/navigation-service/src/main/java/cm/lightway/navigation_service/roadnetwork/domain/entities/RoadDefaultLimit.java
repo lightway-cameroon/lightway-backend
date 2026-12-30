@@ -12,8 +12,8 @@ public record RoadDefaultLimit(RoadType roadType, Integer limitKmh, UUID updated
         if (roadType == null) {
             throw new InvalidRoadDataException("Le type de route est obligatoire");
         }
-        if (limitKmh == null || limitKmh <= 0) {
-            throw new InvalidRoadDataException("La limite de vitesse doit être supérieure à zéro");
+        if (limitKmh == null || limitKmh < 5 || limitKmh > 130) {
+            throw new InvalidRoadDataException("La limite de vitesse doit être comprise entre 5 et 130 km/h");
         }
     }
 }

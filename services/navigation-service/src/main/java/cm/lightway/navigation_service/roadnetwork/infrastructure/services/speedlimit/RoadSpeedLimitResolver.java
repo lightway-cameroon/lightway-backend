@@ -21,9 +21,7 @@ import cm.lightway.navigation_service.shared.domain.enums.Reliability;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
-import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -90,10 +88,7 @@ public class RoadSpeedLimitResolver implements SpeedLimitResolver {
     private SpeedLimit resolveSegmentLimit(
             RoadSegment segment,
             Map<RoadType, Optional<RoadDefaultLimit>> defaultLimitsByRoadType) {
-        Optional<RoadSpeedOverride> override = speedOverrideRepository.findActiveBySegmentId(segment.id()).stream()
-                .filter(RoadSpeedOverride::active)
-                .max(Comparator.comparing(RoadSpeedOverride::createdAt,
-                        Comparator.nullsFirst(Comparator.<Instant>naturalOrder())));
+        Optional<RoadSpeedOverride> override = speedOverrideRepository.findActiveBySegmentId(segment.id());
         if (override.isPresent()) {
             return limit(override.get().limitKmh(), LimitSource.ADMIN, ADMIN_RELIABILITY, segment);
         }
