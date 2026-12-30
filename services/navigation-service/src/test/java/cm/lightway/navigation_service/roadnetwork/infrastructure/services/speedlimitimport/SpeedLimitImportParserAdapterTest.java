@@ -1,6 +1,7 @@
 package cm.lightway.navigation_service.roadnetwork.infrastructure.services.speedlimitimport;
 
 import cm.lightway.navigation_service.roadnetwork.domain.enums.SpeedLimitImportFormat;
+import cm.lightway.navigation_service.roadnetwork.infrastructure.services.speedlimit.SpeedLimitImportParserAdapter;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

@@ -1,4 +1,4 @@
-package cm.lightway.navigation_service.roadnetwork.infrastructure.services.speedlimitimport;
+package cm.lightway.navigation_service.roadnetwork.infrastructure.services.speedlimit;
 
 import cm.lightway.navigation_service.roadnetwork.domain.entities.SpeedLimitImportEntry;
 import cm.lightway.navigation_service.roadnetwork.domain.entities.SpeedLimitImportIssue;
