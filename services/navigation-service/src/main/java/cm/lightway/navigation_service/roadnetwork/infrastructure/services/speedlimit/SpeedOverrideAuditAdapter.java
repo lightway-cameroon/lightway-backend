@@ -1,4 +1,4 @@
-package cm.lightway.navigation_service.roadnetwork.infrastructure.services;
+package cm.lightway.navigation_service.roadnetwork.infrastructure.services.speedlimit;
 
 import cm.lightway.navigation_service.roadnetwork.domain.repositories.SpeedOverrideAudit;
 import cm.lightway.navigation_service.shared.application.AuditRecorder;

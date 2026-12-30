@@ -11,8 +11,11 @@ import cm.lightway.navigation_service.roadnetwork.application.usecases.queries.g
 import cm.lightway.navigation_service.roadnetwork.application.usecases.queries.listspeedlimitoverrides.ListSpeedLimitOverrides;
 import cm.lightway.navigation_service.roadnetwork.application.usecases.queries.listsegmentswithoutreliablelimit.ListSegmentsWithoutReliableLimit;
 import cm.lightway.navigation_service.roadnetwork.application.usecases.queries.lookupspeedlimits.LookupSpeedLimits;
+import cm.lightway.navigation_service.roadnetwork.application.usecases.queries.searchplaces.SearchPlaces;
 import cm.lightway.navigation_service.roadnetwork.domain.repositories.DefaultLimitAudit;
 import cm.lightway.navigation_service.roadnetwork.domain.repositories.DefaultLimitRepository;
+import cm.lightway.navigation_service.roadnetwork.domain.repositories.PlaceRepository;
+import cm.lightway.navigation_service.roadnetwork.domain.repositories.PlaceSearchSource;
 import cm.lightway.navigation_service.roadnetwork.domain.repositories.RoadDataSource;
 import cm.lightway.navigation_service.roadnetwork.domain.repositories.RoadSegmentRepository;
 import cm.lightway.navigation_service.roadnetwork.domain.repositories.RoadZoneRepository;
@@ -95,6 +98,11 @@ public class RoadNetworkModuleConfiguration {
     @Bean
     GetDefaultLimits getDefaultLimits(DefaultLimitRepository defaultLimitRepository) {
         return new GetDefaultLimits(defaultLimitRepository);
+    }
+
+    @Bean
+    SearchPlaces searchPlaces(PlaceSearchSource searchSource, PlaceRepository placeRepository, Clock clock) {
+        return new SearchPlaces(searchSource, placeRepository, clock);
     }
 
     @Bean
