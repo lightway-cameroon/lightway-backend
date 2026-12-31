@@ -56,6 +56,18 @@ class DefaultRulesVersionInitializerTest {
         }
 
         @Override
+        public java.util.List<RulesVersion> findAllOrderedByVersionNumberDesc() {
+            return versions.values().stream()
+                    .sorted((a, b) -> Integer.compare(b.versionNumber(), a.versionNumber()))
+                    .toList();
+        }
+
+        @Override
+        public int nextVersionNumber() {
+            return versions.values().stream().mapToInt(RulesVersion::versionNumber).max().orElse(0) + 1;
+        }
+
+        @Override
         public boolean existsAny() {
             return !versions.isEmpty();
         }

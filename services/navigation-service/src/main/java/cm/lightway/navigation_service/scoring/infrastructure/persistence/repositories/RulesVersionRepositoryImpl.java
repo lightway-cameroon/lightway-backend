@@ -57,6 +57,16 @@ public class RulesVersionRepositoryImpl implements RulesVersionRepository {
     }
 
     @Override
+    public List<RulesVersion> findAllOrderedByVersionNumberDesc() {
+        return versions.findAllByOrderByVersionNumberDesc().stream().map(this::toDomain).toList();
+    }
+
+    @Override
+    public int nextVersionNumber() {
+        return versions.findMaxVersionNumber() + 1;
+    }
+
+    @Override
     public boolean existsAny() {
         return versions.count() > 0;
     }

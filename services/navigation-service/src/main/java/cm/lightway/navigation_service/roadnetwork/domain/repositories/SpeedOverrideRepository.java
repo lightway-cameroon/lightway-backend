@@ -14,5 +14,9 @@ public interface SpeedOverrideRepository {
 
     List<RoadSpeedOverride> findBySegmentId(UUID segmentId);
 
-    List<RoadSpeedOverride> findActiveBySegmentId(UUID segmentId);
+    Optional<RoadSpeedOverride> findActiveBySegmentId(UUID segmentId);
+
+    List<RoadSpeedOverride> findAll(Boolean active, int page, int size);
+
+    long count(Boolean active);
 }

@@ -220,6 +220,14 @@ class EvaluateTripTest {
         public List<TripPosition> positions(UUID tripId) {
             return positions.getOrDefault(tripId, List.of());
         }
+
+        @Override
+        public List<UUID> endedTripIds() {
+            return snapshots.values().stream()
+                    .filter(snapshot -> "TERMINE".equals(snapshot.status()))
+                    .map(TripSnapshot::tripId)
+                    .toList();
+        }
     }
 
     private static final class InMemoryRulesVersionRepository implements RulesVersionRepository {
@@ -241,6 +249,18 @@ class EvaluateTripTest {
             return versions.values().stream()
                     .filter(version -> version.status() == RulesVersionStatus.ACTIVE)
                     .findFirst();
+        }
+
+        @Override
+        public List<RulesVersion> findAllOrderedByVersionNumberDesc() {
+            return versions.values().stream()
+                    .sorted((a, b) -> Integer.compare(b.versionNumber(), a.versionNumber()))
+                    .toList();
+        }
+
+        @Override
+        public int nextVersionNumber() {
+            return versions.values().stream().mapToInt(RulesVersion::versionNumber).max().orElse(0) + 1;
         }
 
         @Override

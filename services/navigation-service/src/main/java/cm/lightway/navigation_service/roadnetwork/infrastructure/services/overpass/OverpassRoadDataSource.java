@@ -9,18 +9,12 @@ import cm.lightway.navigation_service.shared.domain.entities.GeoPoint;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestClient;
 
 import java.math.BigDecimal;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -31,70 +25,36 @@ import java.util.UUID;
 @Component
 public class OverpassRoadDataSource implements RoadDataSource {
 
-    private static final String USER_AGENT = "LightWay-Navigation";
     private static final String DEFAULT_URL = "https://overpass-api.de/api/interpreter";
     private static final String OSM_HIGHWAY_VALUES =
             "motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|"
                     + "motorway_link|trunk_link|primary_link|secondary_link|tertiary_link";
-    private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(25);
-    private static final int MAX_ATTEMPTS = 3;
-
-    private final RestClient restClient;
+    private final OverpassClient overpassClient;
     private final ObjectMapper objectMapper;
     private final Clock clock;
-    private final OverpassCircuitBreaker circuitBreaker;
-    private final String url;
+
+    @Autowired
+    public OverpassRoadDataSource(OverpassClient overpassClient, Clock clock) {
+        this.overpassClient = overpassClient;
+        this.objectMapper = new ObjectMapper();
+        this.clock = clock;
+    }
 
     public OverpassRoadDataSource(
             Clock clock,
             @Value("${navigation.overpass.url:" + DEFAULT_URL + "}") String url) {
-        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(REQUEST_TIMEOUT);
-        requestFactory.setReadTimeout(REQUEST_TIMEOUT);
-
-        this.restClient = RestClient.builder()
-                .requestFactory(requestFactory)
-                .defaultHeader(HttpHeaders.USER_AGENT, USER_AGENT)
-                .build();
+        this.overpassClient = new OverpassClient(clock, url);
         this.objectMapper = new ObjectMapper();
         this.clock = clock;
-        this.circuitBreaker = new OverpassCircuitBreaker(clock);
-        this.url = url;
     }
 
     @Override
     public List<RoadSegment> fetchSegments(ZoneKey zoneKey) throws ZoneRefreshFailedException {
-        if (!circuitBreaker.isCallPermitted()) {
-            throw new ZoneRefreshFailedException("Le service Overpass est temporairement indisponible");
+        try {
+            return overpassClient.execute(buildQuery(zoneKey), this::parseResponse);
+        } catch (OverpassRequestFailedException exception) {
+            throw new ZoneRefreshFailedException("Échec de la récupération des données routières");
         }
-
-        String query = buildQuery(zoneKey);
-        for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-            try {
-                String response = restClient.post()
-                        .uri(url)
-                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                        .body("data=" + URLEncoder.encode(query, StandardCharsets.UTF_8))
-                        .retrieve()
-                        .body(String.class);
-                List<RoadSegment> segments = parseResponse(response);
-                circuitBreaker.recordSuccess();
-                return segments;
-            } catch (Exception exception) {
-                if (attempt == MAX_ATTEMPTS - 1) {
-                    circuitBreaker.recordFailure();
-                    throw new ZoneRefreshFailedException("Échec de la récupération des données routières");
-                }
-                try {
-                    Thread.sleep(500L * (attempt + 1));
-                } catch (InterruptedException interruptedException) {
-                    Thread.currentThread().interrupt();
-                    throw new ZoneRefreshFailedException("Échec de la récupération des données routières");
-                }
-            }
-        }
-
-        throw new ZoneRefreshFailedException("Échec de la récupération des données routières");
     }
 
     List<RoadSegment> parseResponse(String response) throws JsonProcessingException {
