@@ -26,6 +26,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -51,8 +52,19 @@ class PlaceControllerTest {
     }
 
     @Test
-    void forbidsAdministratorRole() throws Exception {
+    void allowsAdministratorRole() throws Exception {
+        when(searchPlaces.execute(any())).thenReturn(new SearchPlacesOutput(List.of(), true, null));
+
         mvc.perform(get(ENDPOINT).param("q", "centre").with(jwt()
+                        .jwt(token -> token.subject(UUID.randomUUID().toString()).claim("role", "ADMINISTRATEUR"))
+                        .authorities(new SimpleGrantedAuthority("ROLE_ADMINISTRATEUR"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.available").value(true));
+    }
+
+    @Test
+    void forbidsAdministratorRoleOnSpeedLimitLookup() throws Exception {
+        mvc.perform(post("/navigation/speed-limits").with(jwt()
                         .jwt(token -> token.subject(UUID.randomUUID().toString()).claim("role", "ADMINISTRATEUR"))
                         .authorities(new SimpleGrantedAuthority("ROLE_ADMINISTRATEUR"))))
                 .andExpect(status().isForbidden());

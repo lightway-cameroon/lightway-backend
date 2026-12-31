@@ -3,6 +3,7 @@ package cm.lightway.navigation_service.shared.infrastructure;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -26,6 +27,8 @@ public class SecurityConfig {
                         .requestMatchers("/error", "/actuator/health", "/actuator/health/**",
                                 "/actuator/info").permitAll()
                         .requestMatchers("/admin/navigation/**").hasRole("ADMINISTRATEUR")
+                        .requestMatchers(HttpMethod.GET, "/navigation/places")
+                        .hasAnyRole("CONDUCTEUR", "ADMINISTRATEUR")
                         .requestMatchers("/navigation/**").hasRole("CONDUCTEUR")
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth ->

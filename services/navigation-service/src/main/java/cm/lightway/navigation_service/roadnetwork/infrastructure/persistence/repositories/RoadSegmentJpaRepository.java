@@ -2,13 +2,13 @@ package cm.lightway.navigation_service.roadnetwork.infrastructure.persistence.re
 
 import cm.lightway.navigation_service.roadnetwork.infrastructure.persistence.entities.RoadSegmentModel;
 import cm.lightway.navigation_service.roadnetwork.domain.enums.RoadType;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 public interface RoadSegmentJpaRepository extends JpaRepository<RoadSegmentModel, UUID> {
@@ -31,6 +31,33 @@ public interface RoadSegmentJpaRepository extends JpaRepository<RoadSegmentModel
             + "and not exists (select override.id from RoadSpeedOverrideModel override "
             + "where override.segmentId = segment.id and override.active = true)")
     long countWithoutReliableLimit(@Param("roadType") RoadType roadType);
+
+    @Query(value = """
+            SELECT segment.*
+            FROM road_segment segment
+            WHERE segment.name IS NOT NULL
+              AND translate(lower(segment.name), 'àáâãäåæçèéêëìíîïñòóôõöøùúûüýÿ',
+                            'aaaaaaa' || 'c' || 'eeee' || 'iiii' || 'n' || 'oooooo' || 'uuuu' || 'yy')
+                  LIKE CONCAT('%', :normalizedName, '%')
+              AND (CAST(:roadType AS varchar) IS NULL OR segment.road_type = CAST(:roadType AS varchar))
+            ORDER BY translate(lower(segment.name), 'àáâãäåæçèéêëìíîïñòóôõöøùúûüýÿ',
+                                'aaaaaaa' || 'c' || 'eeee' || 'iiii' || 'n' || 'oooooo' || 'uuuu' || 'yy'),
+                     segment.id
+            """,
+            countQuery = """
+                    SELECT COUNT(*)
+                    FROM road_segment segment
+                    WHERE segment.name IS NOT NULL
+                      AND translate(lower(segment.name), 'àáâãäåæçèéêëìíîïñòóôõöøùúûüýÿ',
+                                    'aaaaaaa' || 'c' || 'eeee' || 'iiii' || 'n' || 'oooooo' || 'uuuu' || 'yy')
+                          LIKE CONCAT('%', :normalizedName, '%')
+                      AND (CAST(:roadType AS varchar) IS NULL OR segment.road_type = CAST(:roadType AS varchar))
+                    """,
+            nativeQuery = true)
+    Page<RoadSegmentModel> searchByName(
+            @Param("normalizedName") String normalizedName,
+            @Param("roadType") String roadType,
+            Pageable pageable);
 
     @Query(value = """
             WITH query_point AS (
@@ -62,7 +89,7 @@ public interface RoadSegmentJpaRepository extends JpaRepository<RoadSegmentModel
                        ) AS line_bearing
                 FROM candidates
             )
-            SELECT *
+            SELECT id, distance_m AS "distanceM"
             FROM directed_candidates
             WHERE CAST(:headingDeg AS double precision) IS NULL
                OR (
@@ -82,10 +109,11 @@ public interface RoadSegmentJpaRepository extends JpaRepository<RoadSegmentModel
                     )
                )
             ORDER BY distance_m
-            LIMIT 1
+            LIMIT :limit
             """, nativeQuery = true)
-    Optional<RoadSegmentModel> findNearestWithin25Meters(
+    List<NearbyRoadSegmentProjection> findNearbyWithin25Meters(
             @Param("latitude") double latitude,
             @Param("longitude") double longitude,
-            @Param("headingDeg") Double headingDeg);
+            @Param("headingDeg") Double headingDeg,
+            @Param("limit") int limit);
 }
