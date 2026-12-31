@@ -48,7 +48,8 @@ public class GlobalExceptionHandler {
     ProblemDetail onDomain(DomainException exception, HttpServletRequest request) {
         HttpStatus status = switch (exception.code()) {
             case "TRIP_NOT_FOUND", "DESTINATION_NOT_FOUND", "SEGMENT_NOT_FOUND",
-                    "SPEED_LIMIT_OVERRIDE_NOT_FOUND" -> HttpStatus.NOT_FOUND;
+                    "SPEED_LIMIT_OVERRIDE_NOT_FOUND", "RULES_VERSION_NOT_FOUND",
+                    "RECOMPUTE_JOB_NOT_FOUND" -> HttpStatus.NOT_FOUND;
             case "IMPORT_FILE_TOO_LARGE" -> HttpStatus.PAYLOAD_TOO_LARGE;
             case "TRIP_NOT_ACTIVE", "DESTINATION_LIMIT_REACHED" -> HttpStatus.CONFLICT;
             case "BATCH_TOO_LARGE" -> HttpStatus.BAD_REQUEST;

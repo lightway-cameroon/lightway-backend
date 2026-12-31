@@ -8,8 +8,11 @@ import com.tngtech.archunit.lang.ArchRule;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
-@AnalyzeClasses(packages = {"cm.lightway.navigation_service.roadnetwork", "cm.lightway.navigation_service.shared"},
-        importOptions = ImportOption.DoNotIncludeTests.class)
+@AnalyzeClasses(packages = {
+        "cm.lightway.navigation_service.roadnetwork",
+        "cm.lightway.navigation_service.shared",
+        "cm.lightway.navigation_service.scoring"
+}, importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
 
     @ArchTest
@@ -30,5 +33,14 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule shared_does_not_depend_on_modules = noClasses()
             .that().resideInAPackage("cm.lightway.navigation_service.shared..")
-            .should().dependOnClassesThat().resideInAnyPackage("cm.lightway.navigation_service.roadnetwork..");
+            .should().dependOnClassesThat().resideInAnyPackage(
+                    "cm.lightway.navigation_service.roadnetwork..",
+                    "cm.lightway.navigation_service.trip..",
+                    "cm.lightway.navigation_service.scoring..");
+
+    @ArchTest
+    static final ArchRule scoring_does_not_depend_on_trip_internals = noClasses()
+            .that().resideInAPackage("cm.lightway.navigation_service.scoring.domain..")
+            .or().resideInAPackage("cm.lightway.navigation_service.scoring.application..")
+            .should().dependOnClassesThat().resideInAnyPackage("cm.lightway.navigation_service.trip..");
 }
