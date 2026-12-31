@@ -50,7 +50,10 @@ public class RoadSegmentRepositoryImpl implements RoadSegmentRepository {
 
     @Override
     public Optional<RoadSegment> findNearestWithin25Meters(GeoPoint point) {
-        return jpaRepository.findNearestWithin25Meters(point.latitude(), point.longitude(), point.headingDeg())
+        return jpaRepository.findNearbyWithin25Meters(
+                        point.latitude(), point.longitude(), point.headingDeg(), 1).stream()
+                .findFirst()
+                .flatMap(match -> jpaRepository.findById(match.getId()))
                 .map(RoadSegmentModel::toDomain);
     }
 }
