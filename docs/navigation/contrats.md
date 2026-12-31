@@ -110,6 +110,10 @@ Mesures enregistrées : nombre d'excès, `p1`, dépassement maximal, couverture.
 
 Une opération : enregistrer (action, type de cible, identifiant de cible, détails). Une entrée n'est jamais modifiée.
 
+Actions utilisées par le scoring : `RULES_VERSION_CREATED`, `RULES_VERSION_ACTIVATED`, `RECOMPUTE_REQUESTED`.
+
+Administration des versions (C-5) : `POST/GET /admin/navigation/rules-versions`, `POST …/{id}/activate`, `POST …/{id}/recompute`, suivi via `GET /admin/navigation/recompute-jobs/{id}`.
+
 ## 5. Trajets de test D8
 
 Fichiers dans `services/navigation-service/src/test/resources/fixtures` :

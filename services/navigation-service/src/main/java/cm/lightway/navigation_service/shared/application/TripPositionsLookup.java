@@ -15,6 +15,9 @@ public interface TripPositionsLookup {
 
     List<TripPosition> positions(UUID tripId);
 
+    /** Identifiants des trajets terminés, pour un recalcul par lot. */
+    List<UUID> endedTripIds();
+
     record TripSnapshot(
             UUID tripId,
             UUID userId,

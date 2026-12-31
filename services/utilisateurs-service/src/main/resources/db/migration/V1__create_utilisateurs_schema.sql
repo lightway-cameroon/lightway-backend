@@ -10,7 +10,7 @@ CREATE TABLE users (
     updated_at TIMESTAMPTZ NOT NULL,
     deleted_at TIMESTAMPTZ,
     CONSTRAINT users_email_key UNIQUE (email),
-    CONSTRAINT users_role_chk CHECK (role IN ('CONDUCTEUR', 'ADMINISTRATEUR')),
+    CONSTRAINT users_role_chk CHECK (role IN ('CONDUCTEUR', 'ADMINISTRATEUR','SUPER_ADMINISTRATEUR')),
     CONSTRAINT users_status_chk CHECK (status IN ('ACTIF', 'SUSPENDU', 'SUPPRIME'))
 );
 
@@ -21,7 +21,7 @@ CREATE TABLE consent_subjects (
     user_id UUID PRIMARY KEY REFERENCES users (id),
     role VARCHAR(32) NOT NULL,
     status VARCHAR(32) NOT NULL,
-    CONSTRAINT consent_subjects_role_chk CHECK (role IN ('CONDUCTEUR', 'ADMINISTRATEUR')),
+    CONSTRAINT consent_subjects_role_chk CHECK (role IN ('CONDUCTEUR', 'ADMINISTRATEUR','SUPER_ADMINISTRATEUR')),
     CONSTRAINT consent_subjects_status_chk CHECK (status IN ('ACTIF', 'SUSPENDU', 'SUPPRIME'))
 );
 
