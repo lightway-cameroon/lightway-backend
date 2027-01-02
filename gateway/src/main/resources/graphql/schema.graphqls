@@ -2,6 +2,16 @@ enum Role { CONDUCTEUR ADMINISTRATEUR }
 enum AccountStatus { ACTIF SUSPENDU SUPPRIME }
 enum ConsentPurpose { LOCALISATION_ARRIERE_PLAN STATISTIQUES_ANONYMES PARTAGE_SCORE_ENTREPRISE }
 enum TripStatus { EN_COURS TERMINE ANNULE INTERROMPU }
+enum RoadType {
+  AUTOROUTE
+  ROUTE_NATIONALE
+  PRIMAIRE
+  SECONDAIRE
+  TERTIAIRE
+  NON_CLASSEE
+  RESIDENTIELLE
+  ZONE_DE_RENCONTRE
+}
 
 type AuthPayload {
   accessToken: String!
@@ -133,6 +143,73 @@ type SavedDestination {
   addedAt: String!
 }
 
+type GeoPoint {
+  latitude: Float!
+  longitude: Float!
+}
+
+type RoadSegmentSummary {
+  id: ID!
+  osmWayId: Float!
+  name: String
+  roadType: RoadType!
+  oneWay: Boolean!
+  osmLimitKmh: Int
+  activeOverrideKmh: Int
+  geometry: [GeoPoint!]!
+  distanceM: Float
+}
+
+type SearchSegmentsResult {
+  segments: [RoadSegmentSummary!]!
+  totalElements: Int!
+  page: Int!
+  size: Int!
+  available: Boolean!
+}
+
+type UnreliableSegment {
+  id: ID!
+  osmWayId: Float!
+  roadType: RoadType!
+  name: String
+  oneWay: Boolean!
+  fetchedAt: String!
+  geometry: [GeoPoint!]!
+}
+
+type UnreliableSegmentsResult {
+  segments: [UnreliableSegment!]!
+  totalElements: Int!
+  roadType: RoadType
+  page: Int!
+  size: Int!
+}
+
+type SpeedLimitOverride {
+  id: ID!
+  segmentId: ID!
+  limitKmh: Int!
+  active: Boolean!
+  reason: String
+  createdBy: ID!
+  createdAt: String!
+}
+
+type SpeedLimitOverridePage {
+  overrides: [SpeedLimitOverride!]!
+  totalElements: Int!
+  page: Int!
+  size: Int!
+}
+
+type RoadDefaultLimit {
+  roadType: RoadType!
+  limitKmh: Int!
+  updatedBy: ID!
+  updatedAt: String!
+}
+
 "Le mot de passe fait 10 à 128 caractères. Le rôle est toujours CONDUCTEUR (les autres comptes sont créés par un administrateur)."
 input RegisterInput {
   email: String!
@@ -181,6 +258,22 @@ input SaveDestinationInput {
   longitude: Float!
 }
 
+input CreateSpeedLimitOverrideInput {
+  segmentId: ID!
+  limitKmh: Int!
+  reason: String
+}
+
+input UpdateSpeedLimitOverrideInput {
+  limitKmh: Int!
+  reason: String
+}
+
+input UpdateDefaultLimitInput {
+  roadType: RoadType!
+  limitKmh: Int!
+}
+
 type Query {
   "Profil de l'utilisateur connecté"
   me: User!
@@ -202,6 +295,14 @@ type Query {
   adminTrips(page: Int = 0, size: Int = 20, userId: ID, status: TripStatus): TripPage!
   "Administrateur : détail d'un trajet"
   adminTrip(tripId: ID!): TripDetail!
+  "Administrateur : recherche de tronçons routiers (position, nom, type)"
+  adminRoadSegments(lat: Float, lon: Float, name: String, roadType: RoadType, page: Int = 0, size: Int = 50): SearchSegmentsResult!
+  "Administrateur : tronçons sans limite fiable"
+  adminUnreliableSegments(roadType: RoadType, page: Int = 0, size: Int = 20): UnreliableSegmentsResult!
+  "Administrateur : ajustements manuels de limites de vitesse"
+  adminSpeedLimitOverrides(active: Boolean, page: Int = 0, size: Int = 50): SpeedLimitOverridePage!
+  "Administrateur : limites de vitesse par défaut par type de route"
+  adminDefaultLimits: [RoadDefaultLimit!]!
 }
 
 type Mutation {
@@ -234,4 +335,13 @@ type Mutation {
   cancelTrip(tripId: ID!): Trip!
   saveDestination(input: SaveDestinationInput!): SavedDestination!
   deleteSavedDestination(destinationId: ID!): Boolean!
+
+  "Administrateur : crée un ajustement manuel de limite de vitesse sur un tronçon"
+  createSpeedLimitOverride(input: CreateSpeedLimitOverrideInput!): SpeedLimitOverride!
+  "Administrateur : met à jour un ajustement manuel de limite de vitesse"
+  updateSpeedLimitOverride(id: ID!, input: UpdateSpeedLimitOverrideInput!): SpeedLimitOverride!
+  "Administrateur : désactive un ajustement manuel de limite de vitesse"
+  deactivateSpeedLimitOverride(id: ID!): SpeedLimitOverride!
+  "Administrateur : met à jour la limite de vitesse par défaut d'un type de route"
+  updateDefaultLimit(input: UpdateDefaultLimitInput!): RoadDefaultLimit!
 }

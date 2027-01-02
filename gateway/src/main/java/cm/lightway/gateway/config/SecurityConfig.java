@@ -42,6 +42,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/graphql", "/actuator/health/**").permitAll()
                 .requestMatchers("/users/me/photo", "/users/*/photo").authenticated()
+                .requestMatchers("/admin/navigation/speed-limits/import").hasRole("ADMINISTRATEUR")
                 .anyRequest().denyAll())
             .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter())));
         return http.build();
